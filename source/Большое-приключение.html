@@ -13131,6 +13131,16 @@ function showStageSelection(filter='all'){
 }
 
 /* STAGE_REPLAY_END */
+
+// Отпускаем управление, если браузер не прислал keyup/pointerup при уходе из игры.
+function resetFocusInput(){
+  for (const map of [keys1, keys2]) for (const k of Object.keys(map)) map[k] = false;
+  endPtr({pointerId:stickId}); endPtr({pointerId:stick2Id}); look=null;
+  runOn=false; charging=false; chargeT=0;
+  if(hero2){hero2.charging=false;hero2.chargeT=0;hero2.run=false;}
+}
+addEventListener('blur',resetFocusInput);
+document.addEventListener('visibilitychange',()=>{if(document.hidden)resetFocusInput();});
 window.__dbg = {
   мультик(id){ window.__киноКонец = null; запуститьМультик(id, () => { window.__киноКонец = id; }); return id; },
   get кино(){ return кино ? { id:кино.id, кадр:кино.i, кадров:кино.Ф.кадры.length, t:+кино.t.toFixed(2), всего:+кино.всего.toFixed(1),
