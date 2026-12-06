@@ -320,6 +320,23 @@ body:has(#menu:not(.hidden)) #mkl-bar{left:auto;right:8px;top:8px;bottom:auto;tr
 })();
 
 </script>
+<style data-compact-notices>
+/* Сообщения о находках и событиях оставляют центр игры свободным. */
+body #bigMsg {
+ top:calc(env(safe-area-inset-top, 0px) + 60px) !important; bottom:auto !important;
+ left:50% !important; right:auto !important; transform:translateX(-50%) !important;
+ width:max-content; min-width:0; max-width:min(420px, calc(100vw - 32px)); box-sizing:border-box;
+ margin:0; padding:7px 12px; border-radius:12px; border:1px solid #ffffff30;
+ background:#101827e8; font:700 clamp(13px, 1.8vw, 16px)/1.35 system-ui, sans-serif !important;
+ text-shadow:0 1px 3px #0008; letter-spacing:0; text-align:center; white-space:pre-line;
+ pointer-events:none !important; overflow-wrap:anywhere; overflow:hidden; max-height:80px;
+ display:-webkit-box; -webkit-box-orient:vertical; -webkit-line-clamp:3;
+}
+body #titleCard { inset:auto; top:calc(env(safe-area-inset-top, 0px) + 60px); left:50%; transform:translateX(-50%); width:min(420px, calc(100vw - 32px)); box-sizing:border-box; padding:8px 12px; border:1px solid #ffffff30; border-radius:12px; gap:3px; background:#101827e8; animation:none; pointer-events:none; }
+#titleCard .tcLogo { display:none; }
+#titleCard .tcName { font-size:16px; letter-spacing:0; text-align:center; text-shadow:none; }
+#titleCard .tcSub { font-size:12px; letter-spacing:0; text-align:center; }
+</style>
 
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
@@ -332,7 +349,7 @@ body:has(#menu:not(.hidden)) #mkl-bar{left:auto;right:8px;top:8px;bottom:auto;tr
   <link rel="apple-touch-icon-precomposed" sizes="180x180" href="apple-touch-icon.png">
   <meta name="msapplication-TileImage" content="icon-192.png">
   <meta name="msapplication-TileColor" content="#12456e">
-  <script>window.__APP_VER = "d8b6ea3ea9";</script>
+  <script>window.__APP_VER = "3112a8ade6";</script>
 </head>
 <body>
 <div id="err"></div>
@@ -9157,10 +9174,6 @@ function прибытьВМир(next) {
     setTimeout(() => tc.classList.add('hidden'), 3600);
   }
   bigMsg(WORLDS[worldIdx].em + ' ' + WORLDS[worldIdx].name.toUpperCase(), 2.4, '#86efac');
-  const prev = WORLDS[worldIdx-1];
-  if (prev && prev.component)
-    setTimeout(() => bigMsg('👑 Морок забрал отсюда ' + prev.component.em + ' ' + prev.component.name +
-                            '\n(' + prev.component.why + ')', 3.2, '#c4b5fd'), 2600);
   hint(WORLDS[worldIdx].desc);
 }
 
@@ -9539,6 +9552,8 @@ function setPause(on) {
     ? 'Играем вдвоём: 🧍 человечек (WASD) и 💙 Блик (стрелки).<br>Нажми «Играть одному», чтобы вернуть стрелки герою.'
     : 'Играем в одиночку. Стрелки и WASD — у героя.';
   state = on ? 'pause' : 'play';
+  if(on&&window.__pendingAdventureUpdate){const apply=window.__pendingAdventureUpdate;window.__pendingAdventureUpdate=null;apply();}
+  else if(on&&window.__checkUpdate)window.__checkUpdate(false);
 }
 /* Экранное управление — джойстиками; клавиатура остаётся доступной. */
 let джойстики = true; // По просьбе Марка: экранное управление всегда джойстиком.
@@ -13035,12 +13050,13 @@ requestAnimationFrame(loop);
    ========================================================================= */
 /* 🔄 обновление игры: пришла новая версия — ставим сразу, если не в бою */
 window.__onUpdate = function (применить) {
-  if (state === 'menu' || state === 'pause') { применить(); return; }
+  if (state === 'menu' || state === 'pause') { window.__pendingAdventureUpdate=null;применить(); return; }
+  window.__pendingAdventureUpdate=применить;
   if (window.__updShown) return;
   window.__updShown = true;
   const el = document.createElement('div');
   el.textContent = '🔄 Вышло обновление — нажми, чтобы поставить';
-  el.style.cssText = 'position:fixed;left:50%;top:12px;transform:translateX(-50%);z-index:60;'
+  el.style.cssText = 'position:fixed;left:50%;top:12px;transform:translateX(-50%);z-index:300005;'
     + 'background:#0b1220e6;color:#bae6fd;border:1px solid #38bdf8;border-radius:12px;'
     + 'padding:8px 14px;font-weight:800;font-size:13px;cursor:pointer';
   el.onclick = применить;
@@ -15712,7 +15728,7 @@ MarkSeason.setMusicPolicy(()=>state==='play' && soundOn);
     } finally { checking = false; }
   }
   window.__forceUpdate = function () { return applyUpdate(); };
-  window.__checkUpdate = function () { return checkVersion(true); };
+  window.__checkUpdate = function (show) { return checkVersion(show !== false); };
   window.addEventListener('load', function () {
     register().catch(function () {});
     setTimeout(checkVersion, 500); setTimeout(checkVersion, 4000);

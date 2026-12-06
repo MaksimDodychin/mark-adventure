@@ -105,7 +105,7 @@ const swReg = `
     } finally { checking = false; }
   }
   window.__forceUpdate = function () { return applyUpdate(); };
-  window.__checkUpdate = function () { return checkVersion(true); };
+  window.__checkUpdate = function (show) { return checkVersion(show !== false); };
   window.addEventListener('load', function () {
     register().catch(function () {});
     setTimeout(checkVersion, 500); setTimeout(checkVersion, 4000);
