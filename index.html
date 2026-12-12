@@ -349,7 +349,7 @@ body #titleCard { inset:auto; top:calc(env(safe-area-inset-top, 0px) + 60px); le
   <link rel="apple-touch-icon-precomposed" sizes="180x180" href="apple-touch-icon.png">
   <meta name="msapplication-TileImage" content="icon-192.png">
   <meta name="msapplication-TileColor" content="#12456e">
-  <script>window.__APP_VER = "18518cea7a";</script>
+  <script>window.__APP_VER = "79d0050c85";</script>
 </head>
 <body>
 <div id="err"></div>
@@ -12896,9 +12896,33 @@ function залСферБлика(){
  обновитьСферыБлика();player.mesh.position.set(player.x,player.y+player.lift,player.z);markShadows(world);инфоПятой();updateCamera(1);
  hint(а.открыто?(save.fifthPuzzleStage<2?'Ворота уже открыты. Пройди дальше к новым сферам.':'Головоломка решена. Продолжение следует…'):save.fifthPuzzleStage===0?'Блик: найди красную и синюю сферы. H / 🔮 — взять и поставить в гнездо, Q / ▶ — пустить копии.':save.fifthPuzzleStage===1?'Открылась зелёная сфера тяжести! Найди её и нажми копиями тяжёлую плиту.':'Открылась фиолетовая сфера замедления! Проведи копии через сканер.');
 }
+// The sphere tint is local to this ghost; eyes keep their usual colours.
+function зарядитьСферойБлика(g,i){
+ const u=g.userData;
+ if(!u.сферныйСвет){
+  const mats=[...new Set([u.мат,...u.mats.filter(m=>m.color&&m.blending===THREE.AdditiveBlending)])];
+  u.сферныйСвет={цвета:mats.map(m=>({m,color:m.color.clone()})),излучение:u.мат.emissive.clone(),свет:u.свет.color.clone(),активна:-1};
+ }
+ const e=u.сферныйСвет;if(e.активна===i)return;
+ e.активна=i;
+ if(i<0){
+  for(const c of e.цвета)c.m.color.copy(c.color);u.мат.emissive.copy(e.излучение);u.свет.color.copy(e.свет);
+  const sh=u.мат.userData.sh;if(sh){sh.uniforms.uRimC.value.setHex(0x9fe6ff);sh.uniforms.uCoreC.value.setHex(0x5cc6f7);}
+ }else{
+  const col=СФЕРЫ_БЛИКА[i].цвет;for(const c of e.цвета)c.m.color.setHex(col);u.мат.emissive.setHex(col);u.свет.color.setHex(col);
+ }
+ свечениеСферыБлика(g,0);
+}
+function свечениеСферыБлика(g,t){
+ const u=g.userData,i=u.сферныйСвет?.активна;if(i===undefined||i<0)return;
+ const col=СФЕРЫ_БЛИКА[i].цвет,pulse=Math.sin(t*3)*.10;
+ u.мат.emissiveIntensity=.82+pulse;u.ореол.material.opacity=.43+pulse*.25;u.свет.intensity=5.5+pulse*3;
+ const sh=u.мат.userData.sh;if(sh){sh.uniforms.uRimC.value.setHex(col);sh.uniforms.uCoreC.value.setHex(col);sh.uniforms.uRim.value=1.5+pulse;sh.uniforms.uCore.value=.65;}
+}
 function обновитьСферыБлика(){
  const а=поход;if(!а?.сферныйБлик)return;const base=save.fifthPuzzleStage*2;
  for(const o of а.сферы){const slot=save.fifthOrbSlots.slice(base,base+2).indexOf(o.i);o.место=slot>=0?slot:save.fifthOrbCarry===o.i?'рука':'полка';}
+ if(save.fifthOrbCarry>=0)зарядитьСферойБлика(player.mesh,save.fifthOrbCarry);
  а.гнёзда.forEach((o,i)=>{const k=save.fifthOrbSlots[base+i];o.g.material.color.setHex(k<0?0xb8cfe1:СФЕРЫ_БЛИКА[k].цвет);});
  инфоПятой();
 }
@@ -12914,6 +12938,7 @@ function взятьСферуБлика(){
   if(!item){hint('Подойди к сфере или круглому гнезду.');return;}
   save.fifthOrbCarry=item.i;save.fifthOrbFound|=1<<item.i;say('Блик',СФЕРЫ_БЛИКА[item.i].имя+'. '+СФЕРЫ_БЛИКА[item.i].эффект+'.',5);
  }
+ зарядитьСферойБлика(player.mesh,save.fifthOrbCarry>=0?save.fifthOrbCarry:save.fifthOrbSlots[base+slot.i]);
  остановитьКопииБлика();saveNow();обновитьСферыБлика();sfx('chime');
 }
 function остановитьКопииБлика(){
@@ -12934,9 +12959,11 @@ function тикСферБлика(а,dt){
   else if(Number.isInteger(o.место)){const s=а.гнёзда[o.место];o.g.position.set(s.x,1.3,s.z);}
   else o.g.position.set(o.x,1.6+Math.sin(а.время*2+o.i)*.15,o.z);o.g.rotation.y+=dt;
  }
+ const touched=save.fifthOrbCarry>=0?save.fifthOrbCarry:а.сферы.find(o=>Math.hypot(player.x-o.g.position.x,player.y+player.lift-o.g.position.y,player.z-o.g.position.z)<1.15)?.i;
+ if(touched!==undefined)зарядитьСферойБлика(player.mesh,touched);свечениеСферыБлика(player.mesh,а.время);
  а.помехи.forEach(({g})=>g.children.forEach(o=>{if(o.userData.сканер)o.position.z=Math.sin(а.время*1.5)*2.5;if(o.userData.поток)o.rotation.z+=dt;}));
  for(const c of а.копии){
-  киноБликТик(c.g,dt);if(c.готов)continue;c.задержка-=dt;if(c.задержка>0)continue;
+  киноБликТик(c.g,dt);свечениеСферыБлика(c.g,а.время);if(c.готов)continue;c.задержка-=dt;if(c.задержка>0)continue;
   const p=ПУТЬ_КОПИЙ[c.шаг];if(!p)continue;
   if(p.obstacle!==undefined&&Math.hypot(c.g.position.x-p.x,c.g.position.z-p.z)<4){
    const need=ЗАДАЧИ_СФЕР[save.fifthPuzzleStage].нужно[p.obstacle];
@@ -12946,7 +12973,7 @@ function тикСферБлика(а,dt){
   }else c.g.position.y+=(1.1-c.g.position.y)*Math.min(1,dt*3);
   c.g.scale.y=c.сфера===2?.5:.65;
   const dx=p.x-c.g.position.x,dz=p.z-c.g.position.z,d=Math.hypot(dx,dz),speed=c.сфера===1?9:c.сфера===3?1.8:c.сфера===2?3:5;
-  if(d<.15){if(p.slot!==undefined)c.сфера=save.fifthOrbSlots[base+p.slot];c.шаг++;if(c.шаг===ПУТЬ_КОПИЙ.length){c.готов=true;а.прошло++;инфоПятой();}}
+  if(d<.15){if(p.slot!==undefined){c.сфера=save.fifthOrbSlots[base+p.slot];зарядитьСферойБлика(c.g,c.сфера);}c.шаг++;if(c.шаг===ПУТЬ_КОПИЙ.length){c.готов=true;а.прошло++;инфоПятой();}}
   else{const step=Math.min(d,dt*speed);c.g.position.x+=dx/d*step;c.g.position.z+=dz/d*step;}
  }
  if(а.прошло===3&&!а.открыто){а.открыто=true;save.fifthPuzzleCleared|=1<<save.fifthPuzzleStage;saveNow();sfx('chime');say('Блик',save.fifthPuzzleStage<2?'Получилось! Ворота открыты. Идём дальше.':'Все копии добрались! Что же ждёт нас за пузырём?..',5);инфоПятой();}
