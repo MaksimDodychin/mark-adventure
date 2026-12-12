@@ -349,7 +349,7 @@ body #titleCard { inset:auto; top:calc(env(safe-area-inset-top, 0px) + 60px); le
   <link rel="apple-touch-icon-precomposed" sizes="180x180" href="apple-touch-icon.png">
   <meta name="msapplication-TileImage" content="icon-192.png">
   <meta name="msapplication-TileColor" content="#12456e">
-  <script>window.__APP_VER = "1ab14d50ff";</script>
+  <script>window.__APP_VER = "220a93fd4f";</script>
 </head>
 <body>
 <div id="err"></div>
@@ -369,6 +369,7 @@ body #titleCard { inset:auto; top:calc(env(safe-area-inset-top, 0px) + 60px); le
           <button class="advChapter" data-part="2"><b>💎 2 · Кристаллы и порталы</b><span>Исследуй 25 миров и ищи кристаллы в тайниках.</span></button>
           <button class="advChapter" data-part="3"><b>⏱ 3 · Путешествие во времени</b><span>Пять эпох, Часовщик и новая встреча с Мороком.</span></button>
           <button class="advChapter" data-part="4"><b>👻 4 · Квантовые призраки</b><span>Найди братьев, освой их костюмы и способности.</span></button>
+          <button class="advChapter" data-part="5"><b>🌀 5 · По ту сторону разлома</b><span>Праздник героев, погоня за Мороком и параллельная вселенная.</span></button>
         </div>
       </section>
       <div class="advTools">
@@ -540,6 +541,10 @@ body #titleCard { inset:auto; top:calc(env(safe-area-inset-top, 0px) + 60px); le
   <button class="btn hidden" data-kino="квантЛогово">🏰 Логово Часовщика</button>
   <button class="btn hidden" data-kino="квантМорфРаскрыт">👻 Самозванец Морф</button>
   <button class="btn hidden" data-kino="квантИзгнаниеМорфа">🌀 Изгнание Морфа</button>
+  <button class="btn hidden" data-kino="пятаяВступление">🌆 V · Два города</button>
+  <button class="btn hidden" data-kino="пятаяКража">🌀 V · Кража прибора</button>
+  <button class="btn hidden" data-kino="пятаяКорабль">🚀 V · Морок у корабля</button>
+  <button class="btn hidden" data-kino="пятаяРазлом">🌌 V · По ту сторону разлома</button>
   <button class="btn small" id="киноНазад">← НАЗАД</button>
 </div>
 
@@ -1262,6 +1267,7 @@ const SAVE_KEY = 'bigadventure_v1';
 let save = loadSave();
 function slotKey(i) { return SAVE_KEY + '_' + (i === undefined ? slotIdx : i); }
 function частьПоЭтапу(этап){
+ if(этап==='пятаяГлава')return 5;
  if(этап==='квантоваяГлава')return 4;
  if(['советЗлодеев','встречаЧасовщика','станция','эпоха','дуэльМорока','изгнание'].includes(этап))return 3;
  if(['замысел','утро','дом','послание','зал','мир','передача','предупреждение','кабинет','погоня','мегалазер','флик'].includes(этап))return 2;
@@ -1286,9 +1292,9 @@ function loadSave() {
     titleShown: !!p.titleShown,                                    // заставку показываем один раз
     prologueSeen: !!p.prologueSeen,
     postFinal:!!p.postFinal,
-    activePart:[1,2,3,4].includes(p.activePart)?p.activePart:(частьПоЭтапу(p.crystalStage)||(p.postFinal?2:1)),
+    activePart:[1,2,3,4,5].includes(p.activePart)?p.activePart:(частьПоЭтапу(p.crystalStage)||(p.postFinal?2:1)),
     chapterStages:{2:частьПоЭтапу(p.chapterStages?.[2])===2?p.chapterStages[2]:(частьПоЭтапу(p.crystalStage)===2?p.crystalStage:null),3:частьПоЭтапу(p.chapterStages?.[3])===3?p.chapterStages[3]:(частьПоЭтапу(p.crystalStage)===3?p.crystalStage:null)},
-    crystalStage:['замысел','утро','дом','послание','зал','мир','передача','предупреждение','кабинет','погоня','мегалазер','флик','советЗлодеев','встречаЧасовщика','станция','эпоха','дуэльМорока','изгнание','квантоваяГлава'].includes(p.crystalStage)?p.crystalStage:null,
+    crystalStage:['замысел','утро','дом','послание','зал','мир','передача','предупреждение','кабинет','погоня','мегалазер','флик','советЗлодеев','встречаЧасовщика','станция','эпоха','дуэльМорока','изгнание','квантоваяГлава','пятаяГлава'].includes(p.crystalStage)?p.crystalStage:null,
     crystals:[...new Set(Array.isArray(p.crystals)?p.crystals.filter(i=>Number.isInteger(i)&&i>=0&&i<25):WORLDS.flatMap((w,i)=>p.magic?.[w.id]?[i]:[]))],
     hiddenGems:[...new Set(Array.isArray(p.hiddenGems)?p.hiddenGems.filter(i=>[1,3,5,9,13,18,23].includes(i)):[])],
     crystalWorld:Number.isInteger(p.crystalWorld)&&p.crystalWorld>=0&&p.crystalWorld<25?p.crystalWorld:0,
@@ -1297,6 +1303,9 @@ function loadSave() {
     chaseWon:!!p.chaseWon,laserEnding:!!p.laserEnding,flikSeen:!!p.flikSeen,
     timeUnlocked:Math.max(0,Math.min(24,p.timeUnlocked||p.timeStep||0)),
     timeStep:Number.isInteger(p.timeStep)?Math.max(0,Math.min(24,p.timeStep)):0,timeWon:!!p.timeWon,
+    fifthStarted:!!p.fifthStarted,fifthStory:['вступление','праздник','кража','погоня','корабль','бой','разлом','параллель'].includes(p.fifthStory)?p.fifthStory:'вступление',
+    fifthSkills:(Number(p.fifthSkills)||0)&7,fifthStories:(Number(p.fifthStories)||0)&3,fifthMovies:(Number(p.fifthMovies)||0)&15,
+    fifthCheckpoint:Math.max(0,Math.min(6,Math.floor(Number(p.fifthCheckpoint)||0))),fifthHits:Math.max(0,Math.min(6,Math.floor(Number(p.fifthHits)||0))),
     quantumLocationVersion:p.quantumLocationVersion===1?1:0,quantumAreas:данныеКвантЛокаций(p.quantumAreas),
     quantumShield:Number.isInteger(p.quantumShield)?Math.max(0,Math.min(2,p.quantumShield)):0,
     quantumInvincible:typeof p.quantumInvincible==='number'&&Number.isFinite(p.quantumInvincible)?Math.max(0,Math.min(8,p.quantumInvincible)):0,
@@ -5664,6 +5673,7 @@ function войтиВПродолжениеВремени(){
   запуститьМультик('советЗлодеев',начатьЧастьВремени);
 }
 function послеПобеды(){
+  if(save.crystalStage==='пятаяГлава'){продолжитьПятуюЧасть();return;}
   if(save.crystalStage==='квантоваяГлава'){продолжитьКвантовуюГлаву();return;}
   if(!save.crystalStage)save.crystalStage='замысел';
   if(save.crystalStage==='флик'||(save.crystalStage==='зал'&&save.laserEnding&&!save.flikSeen))начатьПродолжениеФлика();
@@ -5682,6 +5692,7 @@ function послеПобеды(){
 }
 function тикКристаллов(dt){
   const а=поход;if(!квантВремяОстановлено())а.время+=dt;
+  if(а.тип==='пятая'){тикПятой(а,dt);return;}
   if(а.тип==='квантовая'){тикКванта(а,dt);return;}
   if(а.тип==='эпоха'||а.тип==='станция'){тикЭпохи(а,dt);return;}
   if(а.тип==='зал'||(а.тип==='мир'&&а.мир>=WORLDS.length)){
@@ -9232,6 +9243,7 @@ function loseGame() {
    HUD, СООБЩЕНИЯ
    ========================================================================= */
 function updateHud() {
+  if(поход?.тип==='пятая'){инфоПятой();return;}
   if(поход?.тип==='квантовая'){квантИнфо();return;}
   if(поход?.тип==='станция'||поход?.тип==='эпоха'){инфоВремени();return;}
   if(поход){
@@ -9454,6 +9466,7 @@ function refreshMenu() {
   document.querySelector('[data-kino="квантРесторан"]').classList.toggle('hidden',!save.quantumRestaurantDone);
   document.querySelector('[data-kino="квантКосмос"]').classList.toggle('hidden',!save.quantumSpaceSeen);
   document.querySelector('[data-kino="квантКитай"]').classList.toggle('hidden',!save.quantumChinaSeen);
+  ФИЛЬМЫ_ПЯТОЙ.forEach((id,i)=>document.querySelector('[data-kino="'+id+'"]').classList.toggle('hidden',!(save.fifthMovies&(1<<i))));
   for(const b of document.querySelectorAll('[data-part]'))b.setAttribute('aria-current',String(Number(b.dataset.part)===save.activePart));
   for(const id of ['квантПобег','квантЗов'])document.querySelector('[data-kino="'+id+'"]').classList.toggle('hidden',!save.quantumStarted);
   for(const id of ['квантГлик','квантУченики'])document.querySelector('[data-kino="'+id+'"]').classList.toggle('hidden',!save.quantumGlik);
@@ -9550,7 +9563,7 @@ function setPause(on) {
   if (state === 'кино') return;                            // 🎬 в мультике паузы нет — есть «пропустить»
   const part=pausePart();
   $('flyBtn').textContent=part===4?'🌍 ВЫБРАТЬ ИЗМЕРЕНИЕ':part===3?'⏱ ВЫБРАТЬ ЭПОХУ':'🗺 КАРТА — ПОЛЕТЕТЬ';
-  $('flyBtn').classList.toggle('hidden',part===2||part===1&&save.worlds<=1);
+  $('flyBtn').classList.toggle('hidden',part===5||part===2||part===1&&save.worlds<=1);
   $('stageReplayBack').classList.toggle('hidden',!stageReplay);
   if(!on)$('stageSelectScreen').classList.add('hidden');
   paused = on;
@@ -11067,7 +11080,7 @@ function начатьБойСМороком(а){
   а.брат.userData.резетШлейф();sfx('boss');hint('Блик задержит Флика. Подойди к Мороку и ударами столкни его в разлом.');updateHud();
 }
 function попаданиеВЭпохе(radius){
-  const а=поход;if(а?.тип==='квантовая')return ударКванта(radius);if(а?.тип!=='эпоха')return false;
+  const а=поход;if(а?.тип==='пятая')return ударПятой(radius);if(а?.тип==='квантовая')return ударКванта(radius);if(а?.тип!=='эпоха')return false;
   if(а.маршрут)return ударНаТропе(а,radius);
   const near=(p,r)=>Math.hypot(player.x-p.x,player.z-p.z)<=r&&player.y<4;
   if(!а.бой){
@@ -12504,6 +12517,201 @@ function фликиИзДругойВселенной(){
  ]
 };
 
+/* Part V: the celebration, dimensional device and Emperor Morok's city. */
+const ФИЛЬМЫ_ПЯТОЙ=['пятаяВступление','пятаяКража','пятаяКорабль','пятаяРазлом'];
+function приборИзмерений(){
+ const g=new THREE.Group();брус(g,0,.4,0,1.3,.7,.85,0x405e7b);
+ propMesh(g,new THREE.OctahedronGeometry(.38),emisM(0x9fe5ff,1.4),0,1.05,0);
+ const rings=[];for(let i=0;i<2;i++){const r=propMesh(g,new THREE.TorusGeometry(.8+i*.18,.065,8,36),emisM(i?0xe9a4ff:0x84ffe2,1),0,.8,0);r.rotation.y=i*Math.PI/2;rings.push(r);}
+ for(const [i,col]of [0x65baff,0xdd8cdd,0xffd761,0x7de2a5].entries())propMesh(g,new THREE.SphereGeometry(.12,10,8),emisM(col,1),-.45+i*.3,.55,.49);
+ g.userData.кольца=rings;return g;
+}
+function городПятой(мрачный=false){
+ const g=new THREE.Group();world.add(g);const окна=мрачный?0xdd566d:0x99eaff,стены=мрачный?0x283244:0x9db2be;
+ брус(g,0,-.55,-75,130,1.1,280,мрачный?0x293345:0x8e9da7);
+ for(let row=0;row<8;row++)for(const side of [-1,1]){
+  const x=side*(36+(row%2)*6),z=25-row*28,h=11+(row%3)*6;
+  брус(g,x,h/2,z,19,h,18,стены);addSolid(x,z,9.5,9,h);брус(g,x,h+.5,z,20,1,19,мрачный?0x151d2b:0xc2d5da);
+  for(let floor=0;floor<4;floor++)for(let win=0;win<3;win++)брус(g,x-5+win*5,2+floor*3,z+9.05,2,1.4,.08,окна);
+  for(let win=0;win<3;win++)брус(g,x-side*9.55,3+win*3,z,.08,1.5,8,окна);
+  брус(g,side*27,2.4,z,.15,4.8,.15,0x3e4a5b);propMesh(g,new THREE.SphereGeometry(.36,10,8),emisM(мрачный?0xec566e:0xffe6a8,.8),side*27,4.9,z);
+ }
+ for(let z=32;z>-200;z-=9)брус(g,0,.025,z,.18,.05,3,мрачный?0x92566d:0xffe5a5);
+ for(const x of [-64,64]){брус(g,x,2,-75,2,4,280,стены);addSolid(x,-75,1,140,4);}
+ for(const z of [-214,64]){брус(g,0,2,z,130,4,2,стены);addSolid(0,z,65,1,4);}
+ const lights=[];
+ if(мрачный){
+  брус(g,0,12,-43,28,24,16,0x25293d);брус(g,0,25,-43,32,2,18,0x171b2c);
+  for(const x of [-10,10])propMesh(g,new THREE.ConeGeometry(3,10,5),metalM(0x9a6d55),x,31,-43);
+  неоноваяВывеска(g,'ИМПЕРИЯ МОРОКА',0,17,-34.8,'#ff778d');
+  const император=киноМорок(0,5,-32);g.add(император);император.scale.setScalar(1.25);
+  for(const x of [-19,19]){const beam=propMesh(g,new THREE.ConeGeometry(5,24,20,1,true),new THREE.MeshBasicMaterial({color:0xf46d7b,transparent:true,opacity:.08,side:THREE.DoubleSide,depthWrite:false}),x,11,-18);beam.rotation.z=x>0?-.3:.3;lights.push(beam);}
+ }else{
+  for(let z=20;z>=-15;z-=12){const rope=брус(g,0,6,z,56,.05,.05,0xe6d7a6);for(let i=0;i<13;i++){const flag=propMesh(g,new THREE.ConeGeometry(.5,.8,3),plastic([0xf291a6,0xffdf83,0x83dbc7][i%3]),-24+i*4,5.6,z);flag.rotation.z=Math.PI;}}
+  неоноваяВывеска(g,'СПАСИБО НАШИМ ГЕРОЯМ!',0,6,-21,'#b4ffe0');
+ }
+ return {g,lights};
+}
+function видПятой(темно){
+ applyWorldLook(темно?'lair':'forest');
+ if(темно){
+  НОРМА.небо=sky.visible=false;НОРМА.фон=scene.background=new THREE.Color(0x111627);НОРМА.цвет=0x1b2233;НОРМА.плотность=.009;
+  scene.fog.color.setHex(НОРМА.цвет);scene.fog.density=НОРМА.плотность;
+  hemi.color.setHex(0xa6b5e0);hemi.intensity=.85;fill.intensity=.23;sun.intensity=1.8;
+ }
+}
+function мятежникПятой(){
+ const g=makeHero(0x354858,save.suit,'none');брус(g,0,1.58,.42,.67,.2,.08,0x252938);брус(g,0,1.15,.42,.8,.2,.13,0xa54e59);addOutline(g,.045);g.userData.фаза=0;return g;
+}
+function окноИзмерения(x,y,z,тип){
+ const g=new THREE.Group();world.add(g);g.position.set(x,y,z);
+ const col=[0x88cfff,0x82e0aa,0xd4a1f4][тип%3];
+ const face=propMesh(g,new THREE.CircleGeometry(2.4,40),new THREE.MeshBasicMaterial({color:тип%3===0?0x244559:тип%3===1?0x294a3a:0x48395b,side:THREE.DoubleSide}),0,0,-.12);
+ const rim=propMesh(g,new THREE.TorusGeometry(2.5,.13,8,40),emisM(col,1.1),0,0,0);
+ // Miniature 3D landscapes make each opening recognisable.
+ if(тип%3===0){for(let i=-1;i<=1;i++)брус(g,i*1.1,-.3,-.03,.5,2.4,.35,0xc0ad8e);брус(g,0,1,-.03,3.3,.4,.4,0xc0ad8e);}
+ else if(тип%3===1){for(const x of [-1,1]){брус(g,x,-.3,0,.2,2,.2,0x7d604e);propMesh(g,new THREE.SphereGeometry(.85,10,8),plastic(0x68a976),x,.65,.1);}}
+ else for(const [i,x]of [-1,0,1].entries())propMesh(g,new THREE.ConeGeometry(.65,2.5-i*.3,5),plastic(0xb7e6f4),x,0,0);
+ g.userData.rim=rim;return g;
+}
+function фильмПятой(id,после){
+ save.fifthStory=({пятаяВступление:'вступление',пятаяКража:'кража',пятаяКорабль:'корабль',пятаяРазлом:'разлом'})[id];save.fifthMovies|=1<<ФИЛЬМЫ_ПЯТОЙ.indexOf(id);save.crystalStage='пятаяГлава';saveNow();запуститьМультик(id,после);
+}
+function начатьПятуюЧасть(){save.postFinal=true;save.fifthStarted=true;save.crystalStage='пятаяГлава';saveNow();продолжитьПятуюЧасть();}
+function продолжитьПятуюЧасть(){
+ const s=save.fifthStory;
+ if(s==='вступление')фильмПятой('пятаяВступление',()=>городГероевПятой('праздник'));
+ else if(s==='кража')фильмПятой('пятаяКража',()=>городГероевПятой('погоня'));
+ else if(s==='корабль')фильмПятой('пятаяКорабль',()=>городГероевПятой('бой'));
+ else if(s==='разлом')фильмПятой('пятаяРазлом',()=>городГероевПятой('параллель'));
+ else городГероевПятой(s);
+}
+const ПУТЬ_ПЯТОЙ=[{x:-18,z:-35},{x:-18,z:-62},{x:15,z:-70},{x:15,z:-97},{x:-14,z:-112},{x:0,z:-135}];
+function городГероевПятой(этап='праздник'){
+ const темно=этап==='параллель',point=этап==='погоня'&&save.fifthCheckpoint?ПУТЬ_ПЯТОЙ[save.fifthCheckpoint-1]:этап==='погоня'?{x:0,z:-23}:этап==='бой'?{x:0,z:-140}:{x:0,z:30};
+ свояСцена('пятая',-1,темно?'lair':'forest',point.x,point.z,Math.PI);видПятой(темно);
+ for(const id of ['bigMsg','titleCard','subs'])$(id).classList.add('hidden');subT=0;
+ const а=поход;Object.assign(а,{этап,предел:220,чек:0,маршрут:[{x:0,z:-75,w:130,d:280,y:0}],дорога:городПятой(темно),снаряды:[],порталы:[],таймер:1.6,разговорКд:0,путь:0,прошлая:{x:player.x,z:player.z}});
+ player.y=.05;lastPoint={...point};hearts=diff().hearts||3;save.fifthStory=этап;save.crystalStage='пятаяГлава';saveNow();
+ if(темно){
+  а.мятежник=мятежникПятой();world.add(а.мятежник);а.мятежник.position.set(-14,0,-12);
+  брус(world,0,3,-25,40,6,1,0x25354b);addSolid(0,-25,20,.5,6);
+  а.патрули=[];for(let i=0;i<2;i++){const g=makeHero(0x454b60,'armor','none');world.add(g);g.position.set((i?1:-1)*19,0,-18);а.патрули.push(g);}
+  hint('Это город из другой вселенной. Осмотрись: за воротами владения императора Морока. Продолжение следует…');
+ }else{
+  а.друзья=ДРУЗЬЯ.map((д,i)=>{const g=киноЧеловек(д.цвет,д.костюм,д.шляпа,[-10,10,0][i],[10,-5,-19][i],0);return {g,i};});
+  const rocket=киноКорабль(-13,1,8);rocket.mesh.scale.setScalar(.32);
+  for(const x of [7,10,13])брус(world,x,1.3,-6,.8,2.6,.8,0xb7a586);брус(world,10,2.9,-6,7,.6,1,0xc5b99d);
+  а.памятныйБлик=киноБлик(10,2.2,-4.5);а.памятныйБлик.scale.setScalar(.55);
+  брус(world,0,.65,-22,3,1.3,3,0x91a9bd);а.прибор=приборИзмерений();world.add(а.прибор);а.прибор.position.set(0,1.35,-22);а.прибор.visible=этап==='праздник';
+  а.братья=['глик','рик','время','гравитация'].map((тип,i)=>{const g=квантПризрак(тип);world.add(g);g.scale.setScalar(.55);g.visible=этап==='праздник';return g;});
+  for(const [x,z]of [[-6,20],[7,1]]){брус(world,x,.55,z,6,1.1,1.5,0xa2836a);addSolid(x,z,3,.75,1.1);}
+  if(этап==='праздник')hint('Праздник героев! Иди, пробегись и перепрыгни скамейку. Послушай друзей возле ракеты и руин.');
+  else{
+   а.корабль=корабльХаоса();а.корабль.scale.setScalar(1.5);а.корабль.position.set(0,8,-163);
+   а.приборВрага=приборИзмерений();а.корабль.add(а.приборВрага);а.приборВрага.position.set(0,1.1,0);а.приборВрага.scale.setScalar(.65);
+   for(let i=0;i<6;i++){const p=ПУТЬ_ПЯТОЙ[i];const portal=окноИзмерения(p.x+(i%2?8:-8),3,p.z,i);а.порталы.push(portal);}
+   for(const [x,z]of [[-18,-48],[15,-85],[-14,-120]]){брус(world,x,.65,z,9,1.3,1.3,0x7f648b);addSolid(x,z,4.5,.65,1.3);}
+   а.маяк=propMesh(world,new THREE.TorusGeometry(1.6,.09,8,32),emisM(0x98f1dc,.8),0,.1,0);а.маяк.rotation.x=Math.PI/2;а.маяк.visible=этап==='погоня';
+   if(этап==='бой'){startTheme('bossfight');hint('Уворачивайся от зарядов. Когда заряд рядом, нажми 👊 / E — отбей его в корабль!');}
+   else{startTheme('space');hint('За Мороком! Следуй за зелёным маяком, перепрыгивай завалы и остерегайся нестабильных порталов.');}
+  }
+ }
+ markShadows(world);инфоПятой();updateCamera(1);
+}
+function инфоПятой(){
+ const а=поход;if(а?.тип!=='пятая')return;
+ $('worldCard').textContent='V · '+({праздник:'Праздник героев',погоня:'Город разломов',бой:'Корабль Морока',параллель:'Империя Морока'})[а.этап];
+ $('taskCard').textContent=а.этап==='праздник'?(save.fifthStories===3&&save.fifthSkills===7?'Подойди к прибору на площади': 'Вспомни управление и послушай друзей у ракеты и руин'):а.этап==='погоня'?'Догони Морока у посадочной площадки':а.этап==='бой'?'Ударом отбивай заряды в корабль':'Осмотрись в параллельном городе · продолжение следует';
+ $('symbolCard').classList.remove('hidden');$('symbolCard').textContent=а.этап==='праздник'?'Управление '+[1,2,4].filter(b=>save.fifthSkills&b).length+' / 3 · История '+[1,2].filter(b=>save.fifthStories&b).length+' / 2':а.этап==='погоня'?'След Морока '+save.fifthCheckpoint+' / 6':а.этап==='бой'?'Корабль Морока '+(6-save.fifthHits)+' / 6':'Человечек и Блик вместе';
+ $('hearts').textContent=diff().harm==='damage'?'❤️'.repeat(Math.max(0,hearts)):diff().harm==='none'?'😊':'🙂';
+}
+function зарядПятой(){
+ const а=поход;if(а?.тип!=='пятая'||а.этап!=='бой'||save.fifthHits>=6)return;
+ const g=propMesh(world,new THREE.SphereGeometry(.55,14,10),emisM(0xff9f68,1.2),а.корабль.position.x,1.1,-154);
+ const цель=new THREE.Vector3(player.x,1.1,Math.min(-133,player.z)),v=цель.sub(g.position).normalize().multiplyScalar(8);
+ а.снаряды.push({g,v,отбит:false,t:9});sfx('hit');
+}
+function ударПятой(radius){
+ const а=поход;if(а?.тип!=='пятая'||а.этап!=='бой')return false;
+ let hit=false;for(const b of а.снаряды){if(b.отбит||b.t<=0||Math.hypot(player.x-b.g.position.x,player.y+1-b.g.position.y,player.z-b.g.position.z)>radius+1)continue;b.отбит=true;b.g.material.color.setHex(0x9ce8ff);b.g.material.emissive.setHex(0x9ce8ff);b.t=5;hit=true;sfx('chime');}return hit;
+}
+function тикПятой(а,dt){
+ const t=а.время;а.разговорКд=Math.max(0,а.разговорКд-dt);
+ for(const light of а.дорога.lights)light.rotation.z=Math.sin(t*.7+light.position.x)*.5;
+ if(а.этап==='параллель'){а.мятежник.rotation.y=Math.atan2(player.x-а.мятежник.position.x,player.z-а.мятежник.position.z);а.патрули.forEach((g,i)=>{g.position.x=Math.sin(t*.25+i*Math.PI)*18;g.rotation.y=Math.cos(t*.25+i*Math.PI)>0?Math.PI/2:-Math.PI/2;});return;}
+ if(а.памятныйБлик)киноБликТик(а.памятныйБлик,dt);
+ а.братья?.forEach((g,i)=>{g.position.set(Math.cos(t*.6+i*Math.PI/2)*3,2.7+Math.sin(t+i)*.3,-22+Math.sin(t*.6+i*Math.PI/2)*3);g.userData.тик(t);});
+ if(а.прибор.visible)а.прибор.userData.кольца.forEach((g,i)=>g.rotation.z=t*(i?-.8:.8));
+ if(а.этап==='праздник'){
+  const distance=Math.min(1,Math.hypot(player.x-а.прошлая.x,player.z-а.прошлая.z));а.путь+=distance;а.прошлая={x:player.x,z:player.z};
+  const before=save.fifthSkills;save.fifthSkills|=(а.путь>8?1:0)|((runOn||keys.ShiftLeft||keys.ShiftRight||Math.hypot(stickVec.x,stickVec.y)>.8)&&distance>.03?2:0)|(player.jumps>0&&player.y>.6?4:0);if(before!==save.fifthSkills){saveNow();инфоПятой();}
+  for(const {g,i}of а.друзья){if(i>1||save.fifthStories&(1<<i)||Math.hypot(player.x-g.position.x,player.z-g.position.z)>4)continue;save.fifthStories|=1<<i;saveNow();say(i?'Лиза':'Гоша',i?'На древних руинах Человечек освободил маленького призрака. Так началась его дружба с Бликом!':'Всё началось с того, что юный Человечек полетел на старой ракете спасать своих друзей и оказался среди руин.',7);инфоПятой();}
+  if(Math.hypot(player.x,player.z+22)<4&&player.y<3){if(save.fifthSkills===7&&save.fifthStories===3){фильмПятой('пятаяКража',()=>городГероевПятой('погоня'));return;}if(!а.разговорКд){hint('Сначала пройдись, пробегись, подпрыгни и послушай обе истории друзей.');а.разговорКд=4;}}
+  return;
+ }
+ а.порталы.forEach((g,i)=>{g.userData.rim.rotation.z=t*(i%2?1:-1);g.scale.setScalar(.92+Math.sin(t*2+i)*.08);});
+ if(а.этап==='погоня'){
+  const p=ПУТЬ_ПЯТОЙ[Math.min(5,save.fifthCheckpoint)];а.маяк.position.set(p.x,.15,p.z);а.маяк.rotation.z=t;
+  а.корабль.position.set(p.x,7+Math.sin(t)*.5,p.z-18);
+  if(Math.hypot(player.x-p.x,player.z-p.z)<4){save.fifthCheckpoint++;lastPoint={...p};а.чек=0;saveNow();инфоПятой();if(save.fifthCheckpoint>=6){фильмПятой('пятаяКорабль',()=>городГероевПятой('бой'));return;}}
+  for(const [i,g]of а.порталы.entries())if(Math.sin(t*1.4+i)>.8&&Math.hypot(player.x-g.position.x,player.z-g.position.z)<3&&player.y<1.6)hurtPlayer(1,g.position);
+  return;
+ }
+ а.корабль.position.x=Math.sin(t*.65)*8;а.корабль.position.y=8+Math.sin(t*1.3)*.65;а.корабль.rotation.z=-Math.cos(t*.65)*.08;
+ а.таймер-=dt;if(а.таймер<=0){а.таймер=2.4;зарядПятой();}
+ for(let i=а.снаряды.length-1;i>=0;i--){const b=а.снаряды[i];b.t-=dt;
+  if(b.отбит){const target=а.корабль.position.clone(),d=target.sub(b.g.position);if(d.length()<1.5){b.t=0;save.fifthHits=Math.min(6,save.fifthHits+1);saveNow();инфоПятой();puff(b.g.position.x,b.g.position.y,b.g.position.z,0xffc28c,14);sfx('boom');}else b.g.position.addScaledVector(d.normalize(),dt*24);}
+  else{b.g.position.addScaledVector(b.v,dt);if(Math.hypot(player.x-b.g.position.x,player.y+1-b.g.position.y,player.z-b.g.position.z)<.95){hurtPlayer(1,b.g.position);b.t=0;}}
+  if(b.t<=0){b.g.removeFromParent();b.g.geometry.dispose();b.g.material.dispose();а.снаряды.splice(i,1);}
+ }
+ if(save.fifthHits>=6){фильмПятой('пятаяРазлом',()=>городГероевПятой('параллель'));return;}
+}
+function киноПятаяГерои(с){с.ч=киноЧеловек(COLORS[save.color].hex,save.suit,save.hat,0,8,Math.PI);с.б=киноБлик(-1.7,2.3,8);}
+МУЛЬТИКИ.пятаяВступление={музыка:'lair',собрать(с){
+ видПятой(true);с.темный=городПятой(true);с.мятежник=мятежникПятой();с.темный.g.add(с.мятежник);с.мятежник.position.set(-13,0,15);
+ с.праздник=городПятой();с.праздник.g.visible=false;киноПятаяГерои(с);с.ч.visible=с.б.visible=false;
+ },всегда(с,dt,к){if(к.i<2){с.мятежник.position.z=15-Math.min(18,к.всего*2.7);с.мятежник.rotation.y=Math.PI;с.мятежник.position.y=Math.abs(Math.sin(к.всего*8))*.1;киноШаг(с.мятежник,dt,к.всего<6.7?2.7:0);с.темный.lights.forEach((g,i)=>g.rotation.z=Math.sin(к.всего*.6+i)*.5);}else{киноБликТик(с.б,dt);с.ч.rotation.y=Math.PI+Math.sin(к.всего*.8)*.1;киноШаг(с.ч,dt,к.i===4?.8:0);}},
+ кадры:[
+ {длит:5,реплика:['Несколько месяцев спустя','Другая вселенная. Город императора Морока.'],кам(с,t){камера(22-t*2,11,30-t,0,7,-24);}},
+ фраза('Мятежник','Император снова усилил охрану… Нужно выяснить, что он задумал.',(с,t)=>камера(-7,3,9-t,-13,1.5,-2)),
+ {длит:5,реплика:['Человечек','Как думаешь, Блик, не странно устраивать праздник в нашу честь? Мы уже несколько месяцев не совершали подвигов.'],нач(с){с.темный.g.visible=false;с.праздник.g.visible=true;с.ч.visible=с.б.visible=true;видПятой(false);startTheme('forest');},кам(){камера(6,3.5,15,0,1.5,8);}},
+ {длит:4,реплика:['Человечек','Вдруг все считают, что мы вышли в тираж? Вдруг мы и правда вышли в тираж…'],тик(с,t){с.ч.rotation.y=Math.PI-.3*Math.sin(t);},кам(){камера(3,2.4,12,0,1.6,8);}},
+ {длит:5,реплика:['Блик','Но хотя бы сегодня нам геройствовать не придётся. Не считая того, что нужно изображать улыбки.'],тик(с,t){с.ч.position.z=8-t*.8;с.б.position.z=8-t*.8;},кам(с,t){камера(6,4,14-t*.7,0,1.5,5);}}
+ ]};
+МУЛЬТИКИ.пятаяКража={музыка:'forest',собрать(с){
+ видПятой(false);с.город=городПятой();киноПятаяГерои(с);с.прибор=приборИзмерений();world.add(с.прибор);с.прибор.position.set(0,1,2);с.братья=['глик','рик','время','гравитация'].map((тип,i)=>{const g=квантПризрак(тип);world.add(g);g.scale.setScalar(.6);return g;});
+ с.м=киноМорок(0,0,-5);с.м.scale.setScalar(.65);с.м.visible=false;с.разлом=окноИзмерения(0,3,-7,2);с.разлом.scale.setScalar(.01);
+ с.корабль=корабльХаоса();с.корабль.position.set(0,9,-14);с.корабль.visible=false;
+ },всегда(с,dt,к){киноБликТик(с.б,dt);киноШаг(с.ч,dt,к.i===4?3:0);киноМорокТик(с.м,к.всего);с.братья.forEach((g,i)=>{g.position.set(Math.cos(к.всего*.6+i*Math.PI/2)*3,2.4,2+Math.sin(к.всего*.6+i*Math.PI/2)*3);g.userData.тик(к.всего);});с.прибор.userData.кольца.forEach((g,i)=>g.rotation.z=к.всего*(i?1:-1));},
+ кадры:[
+ {длит:5,реплика:['Блик','Мы с квантовыми призраками создали прибор, который может открывать порталы в другие измерения!'],кам(с,t){камера(7-t*.4,4,11,0,1.5,2);}},
+ {длит:2.5,нач(с){с.м.visible=true;startTheme('bossfight');sfx('portal');},тик(с,t){с.разлом.scale.setScalar(Math.min(1,t));с.м.position.z=-7+t*1.2;},кам(){камера(7,3,10,0,2,-3);}},
+ {длит:6,реплика:['Морок','Человечек и Блик! Не ожидал вас здесь увидеть. Мои кошмары должны были уничтожить вас пять минут назад!'],кам(){камера(4,3,4,0,2,-4);}},
+ {длит:4,реплика:['Человечек','Эй! Это наш прибор!'],нач(с){с.корабль.visible=true;},тик(с,t){с.прибор.position.lerpVectors(new THREE.Vector3(0,1,2),new THREE.Vector3(0,10,-14),Math.min(1,t/3));с.м.position.y=t*2.2;с.м.position.z=-4-t*3;с.разлом.rotation.z+=.04;},кам(с,t){камера(10,5+t,15,0,4,-8);}},
+ {длит:3,реплика:['Блик','Он улетает к посадочной площадке! За ним!'],тик(с,t){с.корабль.position.z=-14-t*12;с.м.visible=с.прибор.visible=false;с.ч.position.z=8-t*3;с.б.position.z=8-t*3;},кам(){камера(8,5,14,0,3,-18);}}
+ ]};
+МУЛЬТИКИ.пятаяКорабль={музыка:'bossfight',собрать(с){
+ видПятой(false);с.город=городПятой();киноПятаяГерои(с);с.корабль=корабльХаоса();с.корабль.position.set(0,8,-8);с.м=киноМорок(0,8.5,-8);с.м.scale.setScalar(.6);с.прибор=приборИзмерений();world.add(с.прибор);с.прибор.position.set(2,9,-8);с.порталы=[окноИзмерения(-9,3,-2,0),окноИзмерения(10,3,-6,1),окноИзмерения(2,4,-18,2)];с.порталы.forEach(g=>g.visible=false);
+ },всегда(с,dt,к){киноБликТик(с.б,dt);киноМорокТик(с.м,к.всего);с.прибор.userData.кольца.forEach((g,i)=>g.rotation.z=к.всего*(i?3:-3));с.порталы.forEach((g,i)=>{g.userData.rim.rotation.z=к.всего*(i%2?1:-1);});},
+ кадры:[
+ {длит:3,реплика:['Человечек','Бросай прибор, Морок!'],кам(){камера(6,3,14,0,4,-8);}},
+ {длит:5,реплика:['Морок','Бросай прибор? Да сейчас! Сегодня вы узнаете, каково проигрывать. Точно скажу: утомительно!'],кам(){камера(5,10,1,0,10,-8);}},
+ {длит:4,реплика:['Блик','Прибор выходит из-под контроля! Порталы открываются повсюду!'],нач(с){с.порталы.forEach(g=>g.visible=true);sfx('portal');},тик(с,t){с.прибор.rotation.z=Math.sin(t*15)*.25;с.порталы.forEach((g,i)=>g.scale.setScalar(.8+Math.sin(t*4+i)*.2));},кам(с,t){камера(18-t,8,16,0,5,-8);}},
+ {длит:3,реплика:['Человечек','Нужно сбить корабль, пока город не разорвало на части!'],тик(с,t){с.корабль.position.y=8+t;с.м.position.y=8.5+t;с.прибор.position.y=9+t;},кам(){камера(4,4,14,0,7,-8);}}
+ ]};
+МУЛЬТИКИ.пятаяРазлом={музыка:'space',собрать(с){
+ видПятой(false);с.город=городПятой();киноПятаяГерои(с);с.корабль=корабльХаоса();с.корабль.position.set(0,9,-8);с.прибор=приборИзмерений();world.add(с.прибор);с.прибор.position.set(0,5,-3);с.разлом=окноИзмерения(0,3,2,2);с.разлом.visible=false;
+ с.темный=городПятой(true);с.темный.g.visible=false;с.обломки=[];for(let i=0;i<12;i++){const g=брус(world,0,9,-8,.5,.5,.7,i%2?0xa285b0:0xffc37b);g.visible=false;с.обломки.push(g);}
+ },всегда(с,dt,к){киноБликТик(с.б,dt);с.разлом.userData.rim.rotation.z=к.всего*2;с.прибор.userData.кольца.forEach((g,i)=>g.rotation.z=к.всего*(i?5:-5));},
+ кадры:[
+ {длит:4,реплика:['Морок','Нет! Прибор! Что вы наделали?!'],нач(с){sfx('boom');с.обломки.forEach(g=>g.visible=true);},тик(с,t){с.корабль.rotation.z=t*.4;с.корабль.position.y=9-t*1.5;с.обломки.forEach((g,i)=>g.position.set(Math.sin(i*2)*t*2,9+t-(t*t)*.5,-8+Math.cos(i*2)*t*2));},кам(с,t){камера(12,7,9,0,7-t,-8);}},
+ {длит:4,реплика:['Блик','Человечек, держись! Нас затягивает!'],нач(с){с.разлом.visible=true;},тик(с,t){const k=Math.min(1,t/3.5);с.разлом.scale.setScalar(1+k*.7);с.ч.position.lerpVectors(new THREE.Vector3(0,0,8),new THREE.Vector3(0,2,2),k);с.б.position.lerpVectors(new THREE.Vector3(-1.7,2.3,8),new THREE.Vector3(0,3,2),k);с.ч.rotation.z=k*1.4;с.ч.scale.setScalar(1-k*.92);с.б.scale.setScalar(1-k*.92);},кам(){камера(8,5,14,0,3,3);}},
+ {длит:3,нач(с){с.город.g.visible=с.корабль.visible=с.прибор.visible=с.разлом.visible=false;с.обломки.forEach(g=>g.visible=false);с.темный.g.visible=true;с.ч.scale.setScalar(1);с.б.scale.setScalar(1);с.ч.rotation.z=0;видПятой(true);},тик(с,t){с.ч.position.set(0,Math.max(0,3-t*2),15);с.б.position.set(-2,Math.max(2,5-t*2),15);},кам(){камера(16,7,30,0,3,-15);}},
+ {длит:4,реплика:['Человечек','Блик… Где мы? Что случилось с нашим городом?'],кам(){камера(5,2.8,21,0,1.5,15);}},
+ {длит:5,реплика:['Блик','Это другая вселенная. Посмотри на дворец… Здесь правит император Морок.'],кам(с,t){камера(12,6+t,25,0,10,-30);}}
+ ]};
+
 МУЛЬТИКИ.предупреждение={
   музыка:'space',
   собрать(с){
@@ -13020,6 +13228,7 @@ function выбратьЧасть(n){
    if(!save.prologueSeen&&save.worlds===1){showPrologue();return;}
    const мир=save.point?Math.max(0,WORLDS.findIndex(w=>w.id===save.point)):save.worlds-1;startGame(мир);return;
  }
+ if(n===5){начатьПятуюЧасть();return;}
  if(n===4){начатьЧетвертуюЧасть();return;}
  save.postFinal=true;save.crystalStage=save.chapterStages[n]||(n===2?'замысел':'советЗлодеев');saveNow();послеПобеды();
 }
@@ -13088,7 +13297,7 @@ function обновитьКнопкуУпр() { $('ctrlBtn').textContent='🎮 �
 обновитьКнопкуУпр();
 $('coopBtn').addEventListener('click', toggleCoop);
 $('flyBtn').addEventListener('click', () => {
-  const part=pausePart();if(part===2)return;if(part===3||part===4){showStageSelection();return;}
+  const part=pausePart();if(part===2||part===5)return;if(part===3||part===4){showStageSelection();return;}
   if(junglePending()&&!apeFight&&symbolsGot>=symbolsNeed){
     setPause(false);revealJungleDoor();return;
   }
