@@ -1284,6 +1284,7 @@ function loadSave() {
     chaseWon:!!p.chaseWon,laserEnding:!!p.laserEnding,flikSeen:!!p.flikSeen,
     timeUnlocked:Math.max(0,Math.min(24,p.timeUnlocked||p.timeStep||0)),
     timeStep:Number.isInteger(p.timeStep)?Math.max(0,Math.min(24,p.timeStep)):0,timeWon:!!p.timeWon,
+    quantumLocationVersion:p.quantumLocationVersion===1?1:0,quantumAreas:данныеКвантЛокаций(p.quantumAreas),
     quantumShield:Number.isInteger(p.quantumShield)?Math.max(0,Math.min(2,p.quantumShield)):0,
     quantumInvincible:typeof p.quantumInvincible==='number'&&Number.isFinite(p.quantumInvincible)?Math.max(0,Math.min(8,p.quantumInvincible)):0,
     quantumBlikCrates:Number.isInteger(p.quantumBlikCrates)?p.quantumBlikCrates&7:0,
@@ -1308,6 +1309,8 @@ function loadSave() {
   };
 }
 function saveNow() {
+ if(сборкаКвантЛокации)return;
+ сохранитьКвантУчасток();
  if(stageReplay)return;
  const part=частьПоЭтапу(save.crystalStage);
  if(part){save.activePart=part;save.chapterStages??={};if(part===2||part===3)save.chapterStages[part]=save.crystalStage;}
@@ -7646,6 +7649,7 @@ function buildAdventureVista(id) {
 }
 
 function clearWorld() {
+  if(!сборкаКвантЛокации&&квантЛокация){for(const c of квантЛокация.зоны){if(c.а!==поход){for(const l of c.а.метки){l.material.map?.dispose();l.material.dispose();}c.ghost.mesh.userData.mats?.forEach(m=>m.dispose());c.а.рисунокБлика?.dispose();}}квантЛокация=null;}
   квантКостюм(true);document.body.classList.remove('quantumTime');
   $('ghostBtn').classList.remove('hidden');
   for(const id of ['roleAbilityBtn','roleFlyBtn','clockDashBtn','quantumTimeBtn','quantumGravityBtn']){$(id).classList.add('hidden');$(id).classList.remove('on');$(id).setAttribute('aria-pressed','false');}
@@ -8725,6 +8729,7 @@ THEMES.fight  = { notes:[147,175,196,147,131,147,165,131], type:'sawtooth', beat
 THEMES.bossfight = { notes:[98,110,98,87,73,87,110,131], type:'sawtooth', beat:0.22, vol:0.075 };
 let musTimer = null, musStep = 0, musId = null, calmTheme = null;
 function startTheme(id) {
+  if(сборкаКвантЛокации)return;
   stopTheme();
   if (id !== 'fight' && id !== 'bossfight') calmTheme = id;   // куда вернуться после боя
   const th = THEMES[id]; if (!th) return;
@@ -9263,10 +9268,12 @@ function hudCompass(угол, дист, что) {
 function hideCompass() { const c = $('compass'); if (c) c.classList.add('hidden'); }
 
 function bigMsg(t, dur=1.4, col='#fff') {
+  if(сборкаКвантЛокации)return;
   const el = $('bigMsg'); el.textContent = t; el.style.color = col; el.style.opacity = '1';
   clearTimeout(bigMsg._t); bigMsg._t = setTimeout(() => el.style.opacity = '0', dur*1000);
 }
 function hint(t) {
+  if(сборкаКвантЛокации)return;
   const el = $('hint'); el.classList.remove('hidden'); el.textContent = t;
   clearTimeout(hint._t); hint._t = setTimeout(() => el.classList.add('hidden'), 5200);
 }
@@ -9529,7 +9536,7 @@ function buildLearn() {
 function setPause(on) {
   if (state === 'кино') return;                            // 🎬 в мультике паузы нет — есть «пропустить»
   const part=pausePart();
-  $('flyBtn').textContent=part===4?'🧩 ВЫБРАТЬ ЭТАП':part===3?'⏱ ВЫБРАТЬ ЭПОХУ':'🗺 КАРТА — ПОЛЕТЕТЬ';
+  $('flyBtn').textContent=part===4?'🌍 ВЫБРАТЬ ИЗМЕРЕНИЕ':part===3?'⏱ ВЫБРАТЬ ЭПОХУ':'🗺 КАРТА — ПОЛЕТЕТЬ';
   $('flyBtn').classList.toggle('hidden',part===2||part===1&&save.worlds<=1);
   $('stageReplayBack').classList.toggle('hidden',!stageReplay);
   if(!on)$('stageSelectScreen').classList.add('hidden');
@@ -10638,7 +10645,8 @@ function соединитьКвантовыеПути(а){
  const макет=а.макет??а.q;if(!(макет in пропуски))return;
  соединитьПлощадки(а,а.площадки,пропуски[макет],а.q>=19?0xabcddf:а.q>=16?0x78865a:а.q>=13?0x607d79:а.q===8?0xc5ad78:а.q>=8?0x96775c:а.q===5?0xcfac73:а.q>=3?0x586378:0x78935d,а.q>=19?'ice':а.q>=16?'timber':а.q>=13?'masonry':а.q===8||а.q===5?'sand':а.q>=8?'timber':'rock');
 }
-function полМаршрута(а,x,z){
+function полМаршрута(а,x,z){const y=полМаршрутаУчастка(а,x,z);return y>-25?y:квантЛокация?полКвантЛокации(x,z):y;}
+function полМаршрутаУчастка(а,x,z){
  for(const o of а.предметыБластера||[])if(o.форма!=='обычный'&&Math.abs(x-o.x)<=o.w/2&&Math.abs(z-o.z)<=o.d/2)return o.y;
  for(const p of а.маршрут)if(!p.disabled&&(!p.quantum||квантВид)&&Math.abs(x-p.x)<=p.w/2&&Math.abs(z-p.z)<=p.d/2)return p.y||0;
  for(const p of [...а.переходы||[],...а.земля||[]])if(точкаНаДороге(p,x,z))return 0;
@@ -11153,6 +11161,149 @@ function тикСхваткиЭпохи(а,dt){
   }
 }
 
+/* Continuous fourth-chapter locations. Areas keep their own mechanics, but share
+   one scene and walkable roads. Changing area rebases coordinates, not the world. */
+var квантЛокация=null, сборкаКвантЛокации=false;
+const КВАНТ_МИРЫ=[
+ {id:'mountain',имя:'Горные тропы',фон:'forest',зоны:[0,1,2]},
+ {id:'cave',имя:'Пещера стража',фон:'lair',зоны:[3,4]},
+ {id:'desert',имя:'Пустынное измерение',фон:'desert',зоны:[5,6,7]},
+ {id:'pirates',имя:'Пиратское измерение',фон:'ocean',зоны:[8,9,10,11,12]},
+ {id:'china',имя:'Древний Китай',фон:'forest',зоны:[13,14,15]},
+ {id:'swamp',имя:'Болотное измерение',фон:'forest',зоны:[16,17,18]},
+ {id:'ice',имя:'Морозный мир',фон:'ice',зоны:[19,20]},
+ {id:'past',имя:'Прошлое динозавров',фон:'jungle',зоны:[23,24]},
+ {id:'space',имя:'Космическое измерение',фон:'space',зоны:[21,22,25,26,27]},
+ {id:'future',имя:'Город будущего',фон:'clouds',зоны:[28,29,30,31,32,33,34,35,36,37,38]}
+];
+const КВАНТ_УСЛОВИЯ={4:[3],7:[5,6],9:[8],11:[9,10],12:[11],15:[13,14],20:[19],24:[23],25:[21,22],26:[25],27:[26],35:[28,29,30,31,32,33,34],36:[35],37:[36],38:[37]};
+function данныеКвантЛокаций(value){
+ const result={};if(!value||typeof value!=='object'||Array.isArray(value))return result;
+ for(let n=0;n<39;n++){const v=value[n];if(!v||typeof v!=='object')continue;
+  result[n]={done:!!v.done,check:Math.max(0,Math.min(16,Number(v.check)||0)),crates:(Number(v.crates)||0)&63,blik:(Number(v.blik)||0)&7,matter:(Number(v.matter)||0)&31,
+   enemies:Array.isArray(v.enemies)?v.enemies.slice(0,16).map(h=>Math.max(0,Math.min(3,Number(h)||0))):[]};
+ }return result;
+}
+function перенестиКвантПрогресс(){
+ if(save.quantumLocationVersion===1){save.quantumAreas??={};return;}
+ save.quantumAreas={};const порядок=КВАНТ_МИРЫ.flatMap(m=>m.зоны),i=порядок.indexOf(save.quantumStep||0);
+ if(save.quantumStarted)for(const n of порядок.slice(0,Math.max(0,i)))save.quantumAreas[n]={done:true};
+ save.quantumAreas[save.quantumStep||0]={check:save.quantumCheckpoint||0,crates:save.quantumCrates||0,blik:save.quantumBlikCrates||0,matter:save.quantumMatter||0};
+ for(const [q,flag] of [[4,'quantumGlik'],[9,'quantumPirateRescued'],[11,'quantumRik'],[12,'quantumPreviewDone'],[15,'quantumChinaDone'],[17,'quantumRestaurantDone'],[20,'quantumClockWon'],[22,'quantumSpaceDone'],[27,'quantumMoroksWon'],[35,'quantumLairReached'],[36,'quantumMorphRevealed'],[37,'quantumMorphWon']])if(save[flag])save.quantumAreas[q]={...save.quantumAreas[q],done:true};
+ save.quantumLocationVersion=1;
+}
+function сохранитьКвантУчасток(){
+ if(сборкаКвантЛокации||!квантЛокация?.активный||квантЛокация.saveRef!==save||поход!==квантЛокация.активный.а)return;
+ const а=поход;save.quantumAreas??={};save.quantumAreas[а.q]={done:!!а.закончено,check:save.quantumCheckpoint||0,crates:save.quantumCrates||0,blik:save.quantumBlikCrates||0,matter:save.quantumMatter||0,enemies:а.враги.map(v=>v.жив?v.hp:0)};
+}
+function квантНужны(n){return (КВАНТ_УСЛОВИЯ[n]||[]).filter(q=>!save.quantumAreas?.[q]?.done);}
+function завершитьКвантУчасток(){
+ if(!квантЛокация||!поход||поход.закончено)return;
+ поход.закончено=true;поход.выход&&(поход.выход.visible=false);
+ for(const key of ['ученик','пленный','клетка','лазер','прицел','часВолна','часПодсказка','страж','реликвия','капсула'])if(поход[key])поход[key].visible=false;
+ сохранитьКвантУчасток();saveNow();квантИнфо();
+}
+function можноПокинутьКвантУчасток(n){
+ if(!квантЛокация)return true;
+ // A portal out of a dimension opens after its local objectives. Ordinary paths
+ // remain bidirectional and do not require completing the neighbouring area.
+ const мир=квантЛокация.мир,последний=мир.зоны.at(-1),нужно=n===34?[28,29,30,31,32,33]:n===22?[21]:n===последний?мир.зоны.filter(q=>q!==n):[];
+ const нет=нужно.filter(q=>!save.quantumAreas?.[q]?.done);
+ if(нет.length){hint('В этом измерении ещё есть дело: '+КВАНТ_ЭТАПЫ[нет[0]][0]+'. Можно вернуться по общей дороге.');return false;}return true;
+}
+function квантЗонаСвернута(c){
+ c.player.mesh.visible=false;c.ghost.mesh.visible=false;
+ for(const k of ['глик','рик','третий','четвертый','щитБлика','сияние','вихрь','носительБлика'])if(c.а[k])c.а[k].visible=false;
+}
+function квантКнопкиЛокации(){
+ const а=поход;for(const id of ['roleAbilityBtn','roleFlyBtn','clockDashBtn'])$(id).classList.add('hidden');
+ $('ghostBtn').classList.toggle('hidden',!!а.роль);ghost.mesh.visible=!а.роль;
+ if(а.роль){$('roleAbilityBtn').classList.remove('hidden');$('roleAbilityBtn').textContent=а.роль==='подруга'?'⚓':а.роль==='часовщик'?'🔫':'🌀';$('roleAbilityBtn').setAttribute('data-cap',а.роль==='подруга'?'ГАРПУН · H':а.роль==='часовщик'?'БЛАСТЕР · H':'ВСАСЫВАНИЕ · H');
+  if(а.роль!=='подруга'){$('roleFlyBtn').classList.remove('hidden');$('roleFlyBtn').textContent=а.роль==='часовщик'?'🪨':'💨';$('roleFlyBtn').setAttribute('data-cap',а.роль==='часовщик'?'КАМЕНЬ / ЖЕЛЕ · J':'ВЫДУВ · J');}
+  if(а.роль==='часовщик')$('clockDashBtn').classList.remove('hidden');
+ }
+ for(const k of ['глик','рик','третий','четвертый'])if(а[k])а[k].visible=true;
+ for(const g of а.тайные||[])g.visible=false;а.костюмЭтап=0;а.пересадкаЭтап=0;а.прошлыйZ=player.z+1;а.бликНаСпине=false;if(а.бликМасштаб)ghost.mesh.scale.copy(а.бликМасштаб);
+ квантВид=false;document.body.classList.remove('quantumView','quantumTime');а.времяСтоп=а.безГравитации=а.торнадоВкл=false;
+ for(const id of ['quantumBtn','quantumTimeBtn','quantumGravityBtn','roleAbilityBtn','roleFlyBtn']){$(id).classList.remove('on');$(id).setAttribute('aria-pressed','false');}
+ кнопкаТорнадо();квантКостюм();квантИнфо();showSticks();
+}
+function активироватьКвантУчасток(n,позиция=null){
+ const л=квантЛокация,c=л.зоны.find(c=>c.а.q===n);if(!c)return;
+ const prev=л.активный;сохранитьКвантУчасток();
+ if(prev){квантКостюм(true);квантЗонаСвернута(prev);for(const g of [...world.children])if(g!==л.дороги&&!л.зоны.some(c=>c.g===g))prev.g.add(g);}
+ const dx=c.x-(prev?.x||0),dz=c.z-(prev?.z||0);
+ л.активный=c;поход=c.а;player=c.player;ghost=c.ghost;solids.splice(0,solids.length,...c.solids);
+ for(const zone of л.зоны)zone.g.position.set(zone.x-c.x,0,zone.z-c.z);л.дороги.position.set(-c.x,0,-c.z);
+ if(позиция){player.x=позиция.x-c.x;player.z=позиция.z-c.z;player.y=позиция.y;player.vy=позиция.vy;player.heading=позиция.heading;player.jumps=позиция.jumps;player.glide=позиция.glide;}
+ player.mesh.visible=true;player.mesh.position.set(player.x,player.y,player.z);ghost.mesh.position.set(player.x+2,player.y+2,player.z);
+ camera.position.x-=dx;camera.position.z-=dz;
+ save.quantumStep=n;save.quantumStory='игра';save.crystalStage='квантоваяГлава';
+ const data=save.quantumAreas[n]||{};save.quantumCheckpoint=data.check||0;save.quantumCrates=data.crates||0;save.quantumBlikCrates=data.blik||0;save.quantumMatter=data.matter||0;
+ if(!stageReplay)save.quantumUnlocked=Math.max(save.quantumUnlocked||0,n);
+ lastPoint={x:поход.маршрут[поход.чек]?.x||0,z:поход.маршрут[поход.чек]?.z||14};
+ поход.предел=1200;
+ if(coop&&аРоль(c))toggleCoop();else if(coop)bindHero2();
+ квантКнопкиЛокации();const music=[4,7,20,27,35,37].includes(n)&&!поход.закончено?'bossfight':л.мир.фон;if(musId!==music)startTheme(music);saveNow();
+ function аРоль(c){return !!c.а.роль;}
+}
+function полКвантЛокации(x,z){
+ const л=квантЛокация;if(!л?.активный)return -30;
+ const ax=x+л.активный.x,az=z+л.активный.z;
+ for(const p of л.пути)if(точкаНаДороге(p,ax,az))return 0;
+ for(const c of л.зоны){if(c===л.активный)continue;const y=полМаршрутаУчастка(c.а,ax-c.x,az-c.z);if(y>-25)return y;}
+ return -30;
+}
+function тикКвантЛокации(){
+ const л=квантЛокация;if(!л?.активный)return false;
+ const ax=player.x+л.активный.x,az=player.z+л.активный.z;
+ for(const c of л.зоны){
+  c.g.visible=c===л.активный||Math.hypot(ax-c.x,az-(c.z-35))<220;
+  const нужны=квантНужны(c.а.q);c.барьер.visible=нужны.length>0;
+  if(c===л.активный||Math.abs(ax-c.x)>68||az>c.z+21||az<c.z-145)continue;
+  if(нужны.length){player.z=c.z+24-л.активный.z;player.vy=0;hint('Сначала: '+КВАНТ_ЭТАПЫ[нужны[0]][0]);return false;}
+  активироватьКвантУчасток(c.а.q,{x:ax,z:az,y:player.y,vy:player.vy,heading:player.heading,jumps:player.jumps,glide:player.glide});return true;
+ }return false;
+}
+function этапКванта(n,загрузка=false){
+ n=Math.max(0,Math.min(38,n));if(n===37&&save.quantumMorphWon)n=38;перенестиКвантПрогресс();
+ const мир=КВАНТ_МИРЫ.find(m=>m.зоны.includes(n));
+ if(квантЛокация?.мир===мир&&квантЛокация.saveRef===save&&!загрузка&&n!==поход.q){
+  завершитьКвантУчасток();hint('Здесь всё готово. Выбери другую тропинку этого измерения.');return;
+ }
+ if((n===21||n===22||n>=25)&&!всеКвантовыеБратья()){n=save.quantumClockWon?24:20;return этапКванта(n,загрузка);}
+ if(квантЛокация&&квантЛокация.saveRef===save&&!загрузка&&n!==поход.q)завершитьКвантУчасток();
+ const original=save,былоCoop=coop;сохранитьКвантУчасток();clearWorld();scene.remove(world);сборкаКвантЛокации=true;coop=false;hero2=null;
+ const зоны=[];
+ try{
+  for(const [i,q]of мир.зоны.entries()){
+   world=new THREE.Group();scene.add(world);поход=null;ghost=null;player=null;
+   const d=original.quantumAreas[q]||{};save=JSON.parse(JSON.stringify(original));save.quantumStep=q;save.quantumCheckpoint=d.check||0;save.quantumCrates=d.crates||0;save.quantumBlikCrates=d.blik||0;save.quantumMatter=d.matter||0;
+   построитьУчастокКванта(q,true);
+   const c={g:world,а:поход,player,ghost,solids:solids.slice(),x:(i%3)*180,z:Math.floor(i/3)*190};
+   c.а.закончено=!!d.done;
+   if(d.enemies?.length)c.а.враги.forEach((v,j)=>{if(d.enemies[j]!==undefined){v.hp=d.enemies[j];v.жив=v.hp>0;v.g.visible=v.жив;}});
+   if(c.а.закончено){c.а.враги.forEach(v=>{v.жив=false;v.g.visible=false;});c.а.выход&&(c.а.выход.visible=false);for(const key of ['ученик','пленный','клетка','лазер','прицел','часовщик','часВолна','часПодсказка','страж','реликвия','капсула','морф'])if(c.а[key])c.а[key].visible=false;}
+   квантЗонаСвернута(c);зоны.push(c);scene.remove(world);
+  }
+ }finally{save=original;сборкаКвантЛокации=false;coop=былоCoop;}
+ world=new THREE.Group();scene.add(world);поход=зоны[0].а;ghost=null;player=null;
+ const дороги=new THREE.Group();world.add(дороги);квантЛокация={мир,зоны,дороги,пути:[],активный:null,saveRef:save};
+ const цвет=мир.id==='desert'?0xc5a470:мир.id==='ice'?0x9ecbd9:мир.id==='future'||мир.id==='space'?0x52667f:мир.id==='pirates'?0xb69b70:0x73845d;
+ function путь(x,z,w,d){const p={x,z,w,d};квантЛокация.пути.push(p);брус(дороги,x,-.64,z,w,1.2,d,цвет);}
+ const rows=Math.ceil(зоны.length/3);
+ for(let row=0;row<rows;row++){const count=Math.min(3,зоны.length-row*3);путь((count-1)*90-25,row*190+43,(count-1)*180+80,18);}
+ if(rows>1)путь(-56,(rows-1)*95+43,18,(rows-1)*190+18);
+ for(const c of зоны){
+  world.add(c.g);путь(c.x,c.z+27,15,34);
+  c.барьер=брус(дороги,c.x,1.5,c.z+21,14,3,.25,0xe3ad62);c.барьер.material.transparent=true;c.барьер.material.opacity=.35;
+  меткаПрохода(КВАНТ_ЭТАПЫ[c.а.q][0],c.x+10,3.3,c.z+34);дороги.add(world.children.at(-1));
+ }
+ applyWorldLook(мир.фон);terrainKind='cellar';hearts=diff().hearts||3;state='play';paused=false;
+ активироватьКвантУчасток(n);if(n!==4&&!(save.quantumCheckpoint>0)){player.x=0;player.z=43;player.y=.1;player.vy=0;player.mesh.position.set(0,.1,43);lastPoint={x:0,z:43};if(coop)bindHero2();}updateCamera(1);тикКвантЛокации();
+ hint('Исследуй '+мир.имя.toLowerCase()+'. Общая дорога соединяет все места — по ней можно возвращаться.');
+}
+
 /* ЧАСТЬ IV. Четыре брата и разломы Флика. */
 const КВАНТ_ЭТАПЫ=[
  ['Тропа к горе','Перепрыгни разрывы. Прыжок — Пробел или кнопка ⤴.'],
@@ -11239,7 +11390,7 @@ function начатьЧетвертуюЧасть(){
  if(!save.quantumStarted){save.quantumStarted=true;save.quantumStory='побег';save.quantumStep=0;}
  saveNow();продолжитьКвантовуюГлаву();
 }
-function квантРолик(этап,id,после){save.quantumStory=этап;saveNow();запуститьМультик(id,после);}
+function квантРолик(этап,id,после){завершитьКвантУчасток();save.quantumStory=этап;saveNow();запуститьМультик(id,после);}
 function продолжитьКвантовуюГлаву(){
  if(save.quantumStory==='побег')квантРолик('побег','квантПобег',()=>квантРолик('зов','квантЗов',()=>этапКванта(0)));
  else if(save.quantumStory==='зов')квантРолик('зов','квантЗов',()=>этапКванта(0));
@@ -11262,10 +11413,11 @@ function продолжитьКвантовуюГлаву(){
 }
 function квантИнфо(){
  const а=поход;if(а?.тип!=='квантовая')return;
- $('worldCard').textContent='IV · '+КВАНТ_ЭТАПЫ[а.q][0];
+ $('worldCard').textContent='IV · '+(квантЛокация?.мир.имя||КВАНТ_ЭТАПЫ[а.q][0]);
  $('taskCard').textContent=а.q===20&&save.quantumClockWon?'Часовщик побеждён! Войди в портал — он ведёт в прошлое.':КВАНТ_ЭТАПЫ[а.q][1];
  $('symbolCard').classList.remove('hidden');$('symbolCard').textContent='Братья · '+([save.quantumGlik,save.quantumRik,save.quantumTimeGhost&&!save.quantumTikKidnapped,save.quantumGravityGhost].filter(Boolean).length)+' / 4'+(а.дар==='глик'?' · Квантовый костюм Глика':а.дар==='рик'?' · Квантовый костюм Рика':а.дар==='время'?' · Костюм Тика':а.дар==='гравитация'?' · Костюм Гравика':'')+(а.роль?' · '+(а.роль==='подруга'?'Подруга · гарпун':а.роль==='часовщик'?'Часовщик · '+а.режимБластера:'Бандит · пылесос')+' · Соперники '+а.враги.filter(v=>v.жив).length:а.q===27?' · Генераторы '+а.собрано+' / 6':а.q===20?' · Часовщик '+а.часHP+' / 6':а.q>=13?' · Создания '+а.враги.filter(v=>v.жив).length:а.q===7?' · Ученик '+а.hp+' / 4':а.ящики?' · Замки '+а.собрано+' / 3':'')+(save.quantumInvincible>0?' · ✨ НЕУЯЗВИМОСТЬ '+Math.ceil(save.quantumInvincible)+' с':save.quantumShield?' · 💙 Защита '+save.quantumShield+' / 3':'');
- if(а.q===37){$('taskCard').textContent=ФАЗЫ_МОРФА[а.фазаМорфа][1]+(а.медленно?' · ВРЕМЯ ЗАМЕДЛЕНО':'');$('symbolCard').textContent='Братья в плену · Морф '+(12-а.фазаМорфа*3-[0,1,2].filter(i=>а.маскаМорфа&(1<<i)).length)+' / 12 · Сила '+ФАЗЫ_МОРФА[а.фазаМорфа][0];}
+ if(а.q===37&&а.фазаМорфа<4){$('taskCard').textContent=ФАЗЫ_МОРФА[а.фазаМорфа][1]+(а.медленно?' · ВРЕМЯ ЗАМЕДЛЕНО':'');$('symbolCard').textContent='Братья в плену · Морф '+(12-а.фазаМорфа*3-[0,1,2].filter(i=>а.маскаМорфа&(1<<i)).length)+' / 12 · Сила '+ФАЗЫ_МОРФА[а.фазаМорфа][0];}
+ if(квантЛокация){const m=квантЛокация.мир;$('taskCard').textContent=(а.закончено?'✓ Место исследовано. Возвращайся на общую дорогу.':КВАНТ_ЭТАПЫ[а.q][0]+' · '+$('taskCard').textContent)+' · Задачи '+m.зоны.filter(q=>save.quantumAreas?.[q]?.done).length+' / '+m.зоны.length;}
  $('hearts').textContent=diff().harm==='damage'?'❤️'.repeat(Math.max(0,hearts)):diff().harm==='none'?'😊':'🙂';
  $('quantumTimeBtn').classList.toggle('hidden',!save.quantumTimeGhost||save.quantumTikKidnapped||а.дар!=='время');$('quantumGravityBtn').classList.toggle('hidden',!(а.q===37&&а.фазаМорфа===1)&&(!save.quantumGravityGhost||а.дар!=='гравитация'));
  $('quantumBtn').classList.toggle('hidden',!save.quantumGlik||а.дар!=='глик');$('tornadoBtn').classList.toggle('hidden',!save.quantumRik||а.дар!=='рик');
@@ -11329,9 +11481,9 @@ function квантПират(){
  брус(g,0,1.98,0,1,.2,.65,0x322943);propMesh(g,new THREE.ConeGeometry(.43,.36,3),plastic(0x322943),0,2.19,0).rotation.y=Math.PI/2;
  брус(g,.19,1.67,.39,.2,.17,.07,0x171c31);return g;
 }
-function этапКванта(n,загрузка=false){
- n=THREE.MathUtils.clamp(n,0,38);if(n===37&&save.quantumMorphWon)n=38;
- if((n===21||n===22||n>=25)&&!всеКвантовыеБратья()){n=save.quantumClockWon?24:20;}
+function построитьУчастокКванта(n,загрузка=false){
+ n=THREE.MathUtils.clamp(n,0,38);if(!сборкаКвантЛокации&&n===37&&save.quantumMorphWon)n=38;
+ if(!сборкаКвантЛокации&&(n===21||n===22||n>=25)&&!всеКвантовыеБратья()){n=save.quantumClockWon?24:20;}
  if(!загрузка||n!==save.quantumStep){save.quantumCheckpoint=0;save.quantumCrates=0;save.quantumBlikCrates=0;save.quantumMatter=0;}
  if(!stageReplay)save.quantumUnlocked=Math.max(save.quantumUnlocked||0,n);save.quantumStep=n;save.quantumStory='игра';save.crystalStage='квантоваяГлава';saveNow();
  const номер=n,будущее=n>=28&&n!==37; n=({28:26,29:6,30:21,31:25,32:17,33:9,34:23,35:19,36:20,38:20})[n]??n;
@@ -11364,7 +11516,7 @@ function этапКванта(n,загрузка=false){
    }else{
      for(const s of [-1,1]){const rock=propMesh(world,new THREE.ConeGeometry(5,12,7),plastic(n>=5?0xa78459:0x667862),x+s*13,1,z-4);rock.scale.z=1.4;}
    }
-   if(i%2===0&&n!==7&&n!==20)меткаПрохода(i===0?КВАНТ_ЭТАПЫ[номер][0]:'Контрольная точка',x,p.y+3,z+2);
+   if(!сборкаКвантЛокации&&i%2===0&&n!==7&&n!==20)меткаПрохода(i===0?КВАНТ_ЭТАПЫ[номер][0]:'Контрольная точка',x,p.y+3,z+2);
    if([6,10].includes(n)&&i>0&&(n!==10||i===3)){
      const prev=а.маршрут.filter(p=>!p.quantum).at(-2),zmid=(prev.z+z)/2,xmid=(prev.x+x)/2;
      const g=брус(world,xmid,-.12,zmid,4.8,.24,шаг-длина+.4,0x62bde9);g.visible=false;а.тайные.push(g);
@@ -11386,10 +11538,10 @@ function этапКванта(n,загрузка=false){
  if(n===4){
    а.страж=рыцарьЦитадели();world.add(а.страж);а.страж.scale.setScalar(2.5);а.стражZ=29;а.разбег=2.8;а.добыча=квантПризрак();world.add(а.добыча);а.добыча.scale.setScalar(.4);setRun(true);startTheme('bossfight');
  }
- if(save.quantumGlik&&а.дар==='глик'){а.глик=квантПризрак();world.add(а.глик);а.глик.scale.setScalar(.65);}
- if(save.quantumRik&&а.дар==='рик'){а.рик=квантПризрак(true);world.add(а.рик);а.рик.scale.setScalar(.65);}
- if(save.quantumTimeGhost&&а.дар==='время'){а.третий=квантПризрак('время');world.add(а.третий);а.третий.scale.setScalar(.65);}
- if(save.quantumGravityGhost&&а.дар==='гравитация'){а.четвертый=квантПризрак('гравитация');world.add(а.четвертый);а.четвертый.scale.setScalar(.65);}
+ if((save.quantumGlik||сборкаКвантЛокации)&&а.дар==='глик'){а.глик=квантПризрак();world.add(а.глик);а.глик.scale.setScalar(.65);}
+ if((save.quantumRik||сборкаКвантЛокации)&&а.дар==='рик'){а.рик=квантПризрак(true);world.add(а.рик);а.рик.scale.setScalar(.65);}
+ if((save.quantumTimeGhost||сборкаКвантЛокации)&&а.дар==='время'){а.третий=квантПризрак('время');world.add(а.третий);а.третий.scale.setScalar(.65);}
+ if((save.quantumGravityGhost||сборкаКвантЛокации)&&а.дар==='гравитация'){а.четвертый=квантПризрак('гравитация');world.add(а.четвертый);а.четвертый.scale.setScalar(.65);}
  if([5,10,11].includes(n)){
    а.ящики=[];
    for(let i=0;i<3;i++){
@@ -11415,14 +11567,14 @@ function этапКванта(n,загрузка=false){
  if(n===20&&!будущее)аренаЧасовщикаКванта(а);
  if(n===17&&!будущее)пленникВремениНаБолоте(а);
  if(n===7)аренаУченикаКванта(а);
- if(save.quantumRik&&а.дар==='рик'){
+ if((save.quantumRik||сборкаКвантЛокации)&&а.дар==='рик'){
    а.вихрь=new THREE.Group();world.add(а.вихрь);а.вихрь.visible=false;
    а.лопасти=new THREE.Group();а.вихрь.add(а.лопасти);а.лопасти.position.y=3;
    for(let i=0;i<3;i++){const л=брус(а.лопасти,0,0,0,5,.055,.23,0xdba1ff);л.rotation.y=i*Math.PI/3;л.material.transparent=true;л.material.opacity=.55;}
    for(let i=0;i<7;i++){const r=propMesh(а.вихрь,new THREE.TorusGeometry(.7+i*.5,.1,6,32,Math.PI*1.6),emisM(0xd897f5,.6),0,.3+i*.5,0);r.rotation.x=Math.PI/2;r.rotation.z=i*.8;}
  }
  if(а.ящики&&а.собрано===3&&n!==11)а.выход.visible=true;
- настроитьПродолжениеКванта(а);создатьЛинииКостюмов(а);кнопкаТорнадо();квантКостюм();квантИнфо();updateCamera(1);bigMsg('Часть IV · '+КВАНТ_ЭТАПЫ[номер][0],2,'#9bd6ff');hint(КВАНТ_ЭТАПЫ[номер][1]);
+ настроитьПродолжениеКванта(а);создатьЛинииКостюмов(а);кнопкаТорнадо();квантКостюм();квантИнфо();updateCamera(1);if(!сборкаКвантЛокации)hint(КВАНТ_ЭТАПЫ[номер][1]);
 }
 
 function ящикиБлика(а){
@@ -11466,7 +11618,7 @@ function тикЩитаБлика(а,dt){
 }
 
 function следующийКвант(){
- const n=поход.q;
+ const n=поход.q;if(поход.закончено&&n!==38||!можноПокинутьКвантУчасток(n))return;
  if(n===0&&!(save.quantumSkills&1)||n===1&&!(save.quantumSkills&2)||n===2&&!(save.quantumSkills&4)){hint(КВАНТ_ЭТАПЫ[n][1]);return;}
  if(n===4){save.quantumGlik=true;saveNow();квантРолик('глик','квантГлик',()=>квантРолик('ученики','квантУченики',()=>этапКванта(5)));return;}
  if(n===5||n===10){if(поход.собрано<3){hint('Глик: Здесь ещё остались тайные замки! Включи зрение и ударь по ящикам.');return;}}
@@ -11487,7 +11639,7 @@ function следующийКвант(){
  if(n===35){save.quantumLairReached=true;квантРолик('логовоЧасовщика','квантЛогово',()=>этапКванта(36));return;}
  if(n===36){save.quantumMorphRevealed=true;save.quantumAllCaptive=true;квантРолик('разоблачениеМорфа','квантМорфРаскрыт',()=>этапКванта(37));return;}
  if(n===37)return;
- if(n===38){войтиВЗал();return;}
+ if(n===38){завершитьКвантУчасток();войтиВЗал();return;}
  этапКванта(n+1);
 }
 const ФАЗЫ_МОРФА=[
@@ -11580,7 +11732,7 @@ function аренаУченикаКванта(а){
  startTheme('bossfight');
 }
 function ударКванта(radius){
- const а=поход;if(а?.тип!=='квантовая')return false;
+ const а=поход;if(а?.тип!=='квантовая'||а.закончено)return false;
  if(а.q===37)return ударПоследнегоМорфа(radius);
  if(а.q===20)return ударЧасовщикаКванта(radius);
  let hit=false;const рядом=g=>Math.hypot(player.x-g.position.x,player.z-g.position.z)<radius+1&&player.y<3;
@@ -11597,6 +11749,8 @@ function ударКванта(radius){
  квантИнфо();return hit;
 }
 function тикКванта(а,dt){
+ if(тикКвантЛокации())return;
+ if(а.закончено&&а.q!==38){тикЩитаБлика(а,dt);тикЛинийКостюма(а,dt);тикНошенияПризрака(а,dt);return;}
  тикЩитаБлика(а,dt);if(а.q===37){тикПоследнегоМорфа(а,dt);return;}тикЛинийКостюма(а,dt);if(тикПродолженияКванта(а,dt))return;
  тикРолиКванта(а,dt);if(а.q===26||а.q===28)тикПлатформВремени(а,dt);if(а.q===20)тикЧасовщикаКванта(а,dt);
  const заморожен=квантВремяОстановлено();
@@ -13099,27 +13253,30 @@ function launchStageReplay(part,n){
  $('stageSelectScreen').classList.add('hidden');setPause(false);
  if(part===4){
   save.quantumTikKidnapped=false;save.quantumAllCaptive=false;
+  const dimension=КВАНТ_МИРЫ.find(m=>m.зоны.includes(n));save.quantumAreas??={};for(const q of dimension.зоны)delete save.quantumAreas[q];save.quantumLocationVersion=1;
+  if(dimension.id==='ice')save.quantumClockWon=false;if(dimension.id==='pirates')save.quantumPirateRescued=false;
+  if(dimension.id==='future'){save.quantumMorphWon=false;save.quantumMorphPhase=0;save.quantumMorphButtons=0;}
   if(n===37){save.quantumMorphWon=false;save.quantumMorphPhase=0;save.quantumMorphButtons=0;}
   if(n===20)save.quantumClockWon=false;if(n===9)save.quantumPirateRescued=false;
   save.quantumCheckpoint=save.quantumCrates=save.quantumBlikCrates=save.quantumMatter=0;
-  этапКванта(n);
+  этапКванта(n,true);
  }else{save.timeStep=n;начатьЭтапВремени();}
- hint('Повтор этапа. В паузе можно вернуться к своей истории.');
+ hint(part===4?'Исследуй измерение. В паузе можно вернуться к своей истории.':'Повтор этапа. В паузе можно вернуться к своей истории.');
 }
 function showStageSelection(filter='all'){
  const part=pausePart();if(part!==3&&part!==4)return;
  $('pauseScreen').classList.add('hidden');$('stageSelectScreen').classList.remove('hidden');
- $('stageSelectTitle').textContent=part===4?'Выбери этап':'Выбери эпоху';$('stageSelectNote').textContent='Повтори любимый этап. Твой прогресс в истории сохранится.';
+ $('stageSelectTitle').textContent=part===4?'Выбери измерение':'Выбери эпоху';$('stageSelectNote').textContent=part===4?'Цельные локации с общими дорогами. Твой прогресс в истории сохранится.':'Повтори любимый этап. Твой прогресс в истории сохранится.';
  const source=stageReplay?.save||save,list=$('stageSelectList'),filters=$('stageSelectFilters');list.replaceChildren();filters.replaceChildren();
  const maxQ=Math.max(source.quantumUnlocked||0,source.quantumStep,source.quantumGravityGhost?24:0),maxT=source.timeWon?24:Math.max(source.timeUnlocked||0,source.timeStep);
  const powers={глик:'Глик · суперзрение',рик:'Рик · торнадо',время:'Тик · остановка времени',гравитация:'Гравик · полёт',hero:'Другие герои'};
  function button(n,title,desc,open){const b=document.createElement('button');b.className='stageChoice';b.disabled=!open;b.dataset.stage=n;b.innerHTML='<b></b><span></span>';b.firstElementChild.textContent=(open?'':'🔒 ')+title;b.lastElementChild.textContent=desc;b.onclick=()=>launchStageReplay(part,n);return b;}
  if(part===4){
-  for(const [key,name] of [['all','Все этапы'],...Object.entries(powers)]){const b=document.createElement('button');b.className='stageFilter';b.textContent=name;b.setAttribute('aria-pressed',String(filter===key));b.onclick=()=>showStageSelection(key);filters.append(b);}
-  КВАНТ_ЭТАПЫ.forEach(([title,desc],n)=>{const power=дарУровняКванта(n)||'hero';if(filter!=='all'&&power!==filter)return;
+  for(const [key,name] of [['all','Все измерения'],...Object.entries(powers)]){const b=document.createElement('button');b.className='stageFilter';b.textContent=name;b.setAttribute('aria-pressed',String(filter===key));b.onclick=()=>showStageSelection(key);filters.append(b);}
+  КВАНТ_МИРЫ.forEach(m=>{const n=m.зоны[0];if(filter!=='all'&&!m.зоны.some(q=>(дарУровняКванта(q)||'hero')===filter))return;
    const brothers=source.quantumGlik&&source.quantumRik&&source.quantumTimeGhost&&source.quantumGravityGhost;
    const open=n<=maxQ&&(!([21,22].includes(n)||n>=25)||brothers);
-   list.append(button(n,(n+1)+'. '+title,(powers[power]||'')+' · '+desc,open));});
+   list.append(button(n,m.имя,m.зоны.map(q=>КВАНТ_ЭТАПЫ[q][0]).join(' · '),open));});
  }else{
   эпохиВремени.forEach((era,e)=>{const group=document.createElement('section'),title=document.createElement('h2');title.textContent=era.имя;group.append(title);era.этапы.forEach((name,i)=>group.append(button(e*5+i,(i+1)+'. '+name,i===4?'Битва с боссом':'Этап '+(i+1),e*5+i<=maxT)));list.append(group);});
  }
