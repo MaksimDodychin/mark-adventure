@@ -349,7 +349,7 @@ body #titleCard { inset:auto; top:calc(env(safe-area-inset-top, 0px) + 60px); le
   <link rel="apple-touch-icon-precomposed" sizes="180x180" href="apple-touch-icon.png">
   <meta name="msapplication-TileImage" content="icon-192.png">
   <meta name="msapplication-TileColor" content="#12456e">
-  <script>window.__APP_VER = "636bc7b779";</script>
+  <script>window.__APP_VER = "18518cea7a";</script>
 </head>
 <body>
 <div id="err"></div>
@@ -6854,6 +6854,7 @@ function speak(who, text, vkey) {
 
 
 function say(who, text, dur) {
+  if(поход?.одиночно&&!поход.сферныйБлик&&String(who).includes('Блик'))return;
   if (!text || state==='кино') return;
   $('subs').classList.remove('hidden');
   // режим выбирается в настройках: голосом, субтитрами или вообще без реплик
@@ -8543,7 +8544,8 @@ function respawnAtPoint() {
   player.vx = player.vz = 0; player.vy = 0;
   state = 'play';
   bigMsg('🚩 ВОЗВРАЩАЕМСЯ НА КОНТРОЛЬНУЮ ТОЧКУ', 2.2, '#86efac');
-  blik('Ничего страшного! Я тебя вытащил. Идём снова.', 3.5);
+  if(поход?.одиночно)say(поход.сферныйБлик?'Блик':'Человечек','Попробуем ещё раз. Теперь осторожнее!',3.5);
+  else blik('Ничего страшного! Я тебя вытащил. Идём снова.', 3.5);
 }
 
 /* 🧭 ПОДСКАЗКА НА ЛЁГКОМ УРОВНЕ: стрелка над головой показывает, куда идти */
