@@ -349,7 +349,7 @@ body #titleCard { inset:auto; top:calc(env(safe-area-inset-top, 0px) + 60px); le
   <link rel="apple-touch-icon-precomposed" sizes="180x180" href="apple-touch-icon.png">
   <meta name="msapplication-TileImage" content="icon-192.png">
   <meta name="msapplication-TileColor" content="#12456e">
-  <script>window.__APP_VER = "7e3a9fbfa4";</script>
+  <script>window.__APP_VER = "0cea85939b";</script>
 </head>
 <body>
 <div id="err"></div>
@@ -13355,6 +13355,7 @@ function ударНаПланетеПятой(radius){
  return hit;
 }
 function тикПланетПятой(a,dt){
+ for(const label of a.метки){const d=Math.hypot(label.position.x-player.x,label.position.z-player.z);label.visible=d>8&&d<42;}
  a.таймер+=dt;
  if(a.вступлениеНашествия){a.вступлениеНашествия=false;сценаПланетПятой('нашествие');return;}
  if(a.верхом){a.верхом.position.set(player.x,player.y-.7,player.z);a.верхом.rotation.y=player.mesh.rotation.y;a.верхом.userData.wings.forEach((w,i)=>w.rotation.z=Math.sin(a.время*6)*(i?-.4:.4));if(save.fifthDragonTargets===7&&!save.fifthInvasionStopped){сценаПланетПятой('нашествиеКонец');return;}}
