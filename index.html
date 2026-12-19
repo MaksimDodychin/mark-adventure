@@ -349,7 +349,7 @@ body #titleCard { inset:auto; top:calc(env(safe-area-inset-top, 0px) + 60px); le
   <link rel="apple-touch-icon-precomposed" sizes="180x180" href="apple-touch-icon.png">
   <meta name="msapplication-TileImage" content="icon-192.png">
   <meta name="msapplication-TileColor" content="#12456e">
-  <script>window.__APP_VER = "42ac9107d5";</script>
+  <script>window.__APP_VER = "7e3a9fbfa4";</script>
 </head>
 <body>
 <div id="err"></div>
@@ -1310,8 +1310,32 @@ function loadSave() {
     chaseWon:!!p.chaseWon,laserEnding:!!p.laserEnding,flikSeen:!!p.flikSeen,
     timeUnlocked:Math.max(0,Math.min(24,p.timeUnlocked||p.timeStep||0)),
     timeStep:Number.isInteger(p.timeStep)?Math.max(0,Math.min(24,p.timeStep)):0,timeWon:!!p.timeWon,
-    fifthStarted:!!p.fifthStarted,fifthStory:['вступление','праздник','кража','погоня','корабль','бой','разлом','параллель','разлука','клуб','шпион','побегКлуб','перелёт','планета','пузырь','сферы','закрытиеПузыря','мятежницаДом','разговорМятежницы','мятежницаКорабль','перелётМятежницы','новаяПланета'].includes(p.fifthStory)?p.fifthStory:'вступление',
+    fifthStarted:!!p.fifthStarted,fifthStory:['вступление','праздник','кража','погоня','корабль','бой','разлом','параллель','разлука','клуб','шпион','побегКлуб','перелёт','планета','пузырь','сферы','закрытиеПузыря','мятежницаДом','разговорМятежницы','мятежницаКорабль','перелётМятежницы','новаяПланета','планеты','связьКоманды','поломкаКристаллов','ремонтКристаллов','планетыКино'].includes(p.fifthStory)?p.fifthStory:'вступление',
     fifthSkills:(Number(p.fifthSkills)||0)&7,fifthStories:(Number(p.fifthStories)||0)&3,fifthMovies:(Number(p.fifthMovies)||0)&2047,
+    fifthPlanet:['city','factory','casino','crystals','appliances','inside','plans','frame','lab','power','final','flight','pirates'].includes(p.fifthPlanet)?p.fifthPlanet:'casino',
+    fifthCasinoHits:Array.from({length:2},(_,i)=>Math.max(0,Math.min(3,Number(p.fifthCasinoHits?.[i])||0))),
+    fifthBlikiFound:!!p.fifthBlikiFound,
+    fifthDeviceBuilt:!!p.fifthDeviceBuilt,
+    fifthReunited:!!p.fifthReunited,
+    fifthCapsuleSeen:!!p.fifthCapsuleSeen,
+    fifthJabFamily:!!p.fifthJabFamily,
+    fifthMorokStopped:!!p.fifthMorokStopped,
+    fifthEmperorSeen:!!p.fifthEmperorSeen,
+    fifthInvasionSeen:!!p.fifthInvasionSeen,
+    fifthFerronAnomaly:!!p.fifthFerronAnomaly,
+    fifthInvasionStopped:!!p.fifthInvasionStopped,
+    fifthPirateBriefed:!!p.fifthPirateBriefed,
+    fifthPirateRescued:!!p.fifthPirateRescued,
+    fifthScene:typeof p.fifthScene==='string'?p.fifthScene:'связьКоманды',
+    fifthLabValves:(Number(p.fifthLabValves)||0)&3,fifthDragonTargets:(Number(p.fifthDragonTargets)||0)&7,
+    fifthPirateGuards:(Number(p.fifthPirateGuards)||0)&3,fifthPirateLocks:(Number(p.fifthPirateLocks)||0)&3,
+    fifthMorokHits:Math.max(0,Math.min(6,Number(p.fifthMorokHits)||0)),
+    fifthRelay:!!p.fifthRelay,fifthTeamContact:!!p.fifthTeamContact,
+    fifthPuzzleContext:['mine','ferron'].includes(p.fifthPuzzleContext)?p.fifthPuzzleContext:'factory',fifthPuzzleReturn:!!p.fifthPuzzleReturn,
+    fifthMinePuzzleBits:(Number(p.fifthMinePuzzleBits)||0)&3,fifthMineAnomaly:!!p.fifthMineAnomaly,fifthDrill:!!p.fifthDrill,
+    fifthMineCrystals:(Number(p.fifthMineCrystals)||0)&15,fifthBrokenCrystals:!!p.fifthBrokenCrystals,fifthRepairedCrystals:!!p.fifthRepairedCrystals,
+    fifthRepairLevers:(Number(p.fifthRepairLevers)||0)&7,fifthBlueprint:!!p.fifthBlueprint,fifthFrame:!!p.fifthFrame,
+    fifthPlanPanels:(Number(p.fifthPlanPanels)||0)&7,
     fifthBubbleClosed:!!p.fifthBubbleClosed,fifthRebelTalked:!!p.fifthRebelTalked,
     fifthRebelCheckpoint:Math.max(0,Math.min(4,Math.floor(Number(p.fifthRebelCheckpoint)||0))),
     fifthOrbCheckpoint:Math.max(0,Math.min(14,Math.floor(Number(p.fifthOrbCheckpoint)||0))),
@@ -6874,7 +6898,7 @@ function say(who, text, dur) {
   $('subText').textContent = text;
   subT = dur || 3.4;
 }
-function blik(text, dur) { say('💙 Блик', text, dur); }
+function blik(text, dur) { say(поход?.бликиРядом?'💚 Блики':'💙 Блик', text, dur); }
 function updateSubs(dt) { if (subT > 0) { subT -= dt; if (subT <= 0) $('subs').classList.add('hidden'); } }
 
 /* =========================================================================
@@ -7356,7 +7380,7 @@ function tickGhost(dt) {
 
 /* 💙 позвал Блика (Q или кнопка) и ударил — он летит снарядом */
 function callGhost() {
-  if(поход?.сферныйБлик){запуститьКопииБлика();return;}
+  if(поход?.сферныйБлик)return;
   if(поход?.одиночно&&!поход.бликРядом){hint('Блик сейчас не рядом. Нужно найти его.');return;}
   if(поход?.роль){hint(поход.роль==='подруга'?'Сначала освободи человечка и Блика!':'Сейчас помогает пылесос бандита.');return;}
   if (!ghost) return;
@@ -7691,6 +7715,7 @@ function buildAdventureVista(id) {
 }
 
 function clearWorld() {
+ document.getElementById('fifthTravel')?.classList.add('hidden');document.getElementById('fifthTravelBtn')?.classList.add('hidden');document.getElementById('fifthInteract')?.classList.add('hidden');
   if(!сборкаКвантЛокации&&квантЛокация){for(const c of квантЛокация.зоны){if(c.а!==поход){for(const l of c.а.метки){l.material.map?.dispose();l.material.dispose();}c.ghost.mesh.userData.mats?.forEach(m=>m.dispose());c.а.рисунокБлика?.dispose();}}квантЛокация=null;}
   квантКостюм(true);document.body.classList.remove('quantumTime');
   $('ghostBtn').classList.remove('hidden');$('ghostBtn').textContent='💙';$('ghostBtn').title='Позвать Блика (Q)';$('ghostBtn').setAttribute('data-cap','БЛИК · Q');
@@ -11897,6 +11922,7 @@ function настроитьРольКванта(а){
  }
 }
 function способностьРоли(){
+ if(поход?.планета){действиеПланетПятой();return;}
  if(поход?.сферныйБлик){взятьСферуБлика();return;}
  const а=поход;if(state!=='play'||paused||!а?.роль)return;
  if(а.роль==='часовщик'){выстрелЧасовщика();return;}
@@ -12605,6 +12631,9 @@ function фильмПятой(id,после){
 function начатьПятуюЧасть(){save.postFinal=true;save.fifthStarted=true;save.crystalStage='пятаяГлава';saveNow();продолжитьПятуюЧасть();}
 function продолжитьПятуюЧасть(){
  const s=save.fifthStory;
+ if(s==='планетыКино'){сценаПланетПятой(save.fifthScene);return;}
+ if(s==='планеты'){планетаПятой(save.fifthPlanet);return;}
+ if(['связьКоманды','поломкаКристаллов','ремонтКристаллов'].includes(s)){сценаПланетПятой(s);return;}
  if(s==='вступление')фильмПятой('пятаяВступление',()=>городГероевПятой('праздник'));
  else if(s==='кража')фильмПятой('пятаяКража',()=>городГероевПятой('погоня'));
  else if(s==='корабль')фильмПятой('пятаяКорабль',()=>городГероевПятой('бой'));
@@ -12658,6 +12687,7 @@ function городГероевПятой(этап='праздник'){
 }
 function инфоПятой(){
  const а=поход;if(а?.тип!=='пятая')return;
+ if(а.планета){инфоПланетПятой();return;}
  if(а.мятежница){
   $('worldCard').textContent='V · '+({мятежницаДом:'Мятежница · дорога домой',мятежницаКорабль:'Мятежница · другой корабль',новаяПланета:'Новая планета'})[а.этап];
   $('taskCard').textContent=({мятежницаДом:'Доберись до дома и расспроси Блика',мятежницаКорабль:'Найди корабль на площадке за домом',новаяПланета:'Осмотрись на новой планете · продолжение следует'})[а.этап];
@@ -12683,11 +12713,13 @@ function зарядПятой(){
 }
 function ударПятой(radius){
  const а=поход;if(а?.тип!=='пятая')return false;
+ if(а.планета)return ударНаПланетеПятой(radius);
  if(а.этап==='побегКлуб'){let hit=false;for(const guard of а.патрули)if(Math.hypot(player.x-guard.g.position.x,player.z-guard.g.position.z)<radius+1){guard.оглушен=3;hit=true;}return hit;}
  if(а.этап!=='бой')return false;
  let hit=false;for(const b of а.снаряды){if(b.отбит||b.t<=0||Math.hypot(player.x-b.g.position.x,player.y+1-b.g.position.y,player.z-b.g.position.z)>radius+1)continue;b.отбит=true;b.g.material.color.setHex(0x9ce8ff);b.g.material.emissive.setHex(0x9ce8ff);b.t=5;hit=true;sfx('chime');}return hit;
 }
 function тикПятой(а,dt){
+ if(а.планета){тикПланетПятой(а,dt);return;}
  if(а.мятежница){тикМятежницы(а,dt);return;}
  if(['параллель','клуб','побегКлуб','планета','сферы'].includes(а.этап)){тикПродолженияПятой(а,dt);return;}
  const t=а.время;а.разговорКд=Math.max(0,а.разговорКд-dt);
@@ -12776,9 +12808,9 @@ const СФЕРЫ_БЛИКА=[
  {имя:'Тяжесть',цвет:0x57d884,фраза:'Ох, надо худеть! Кажется, я начинаю набирать вес.',эффект:'Прижимает копии к полу и нажимает плиту'},
  {имя:'Замедление',цвет:0xb176f3,фраза:'Потихоньку… Не спешим!',эффект:'Замедляет копии перед движущимся сканером'}
 ];
-const ЗАДАЧИ_СФЕР=[{нужно:[0,1],текст:'Подними копии над разломом, затем ускорь против потока'},
- {нужно:[2,0],текст:'Прижми тяжёлую плиту, затем подними копии на уступ'},
- {нужно:[3,1],текст:'Замедли копии у сканера, затем ускорь под закрывающейся аркой'}];
+const ЗАДАЧИ_СФЕР=[{нужно:[1,0],текст:'Сначала скорость, затем лёгкость: разгони копии и перепрыгни бездну'},
+ {нужно:[2,1],текст:'Тяжесть удержит копии под вентиляторами. Затем ускорь их под аркой'},
+ {нужно:[2,0],текст:'Пройди тяжёлым через ветер, затем стань лёгким и поднимись на уступ'}];
 const ПОБЕГ_ШПИОНА=[{x:-18,z:8},{x:-10,z:20},{x:14,z:31},{x:0,z:49}];
 function одинВПятой(а){
  а.одиночно=true;coop=false;unbindHero2();showSticks();$('coopBtn').textContent='👥 ИГРАТЬ ВДВОЁМ';$('coopCard').classList.add('hidden');
@@ -12792,6 +12824,8 @@ function мятежницаПятой(){
  const g=makeHero(0x7560a3,'jumpsuit','none');g.userData.фаза=0;
  propMesh(g,new THREE.SphereGeometry(.48,16,12),plastic(0x392745),0,1.98,-.10).scale.set(1,.65,1);
  propMesh(g,new THREE.SphereGeometry(.3,12,10),plastic(0x392745),.38,1.55,-.3).scale.set(.7,1.5,.8);
+ const arm=g.userData.arms[1];while(arm.children.length)arm.remove(arm.children[0]);
+ брус(arm,0,-.16,0,.23,.34,.23,0x97b1c7);propMesh(arm,new THREE.SphereGeometry(.15,12,8),metalM(0x536d83),0,-.35,0);брус(arm,0,-.48,0,.2,.26,.23,0x6d93b1);брус(arm,0,-.65,.03,.24,.14,.24,0xb7ccd4);for(const x of [-.08,0,.08])брус(arm,x,-.75,.07,.045,.12,.08,0x9ee8ed);g.userData.протез=true;
  брус(g,0,1.16,.41,.8,.18,.1,0xefaf7d);addOutline(g,.045);return g;
 }
 function шпионПятой(x,z){
@@ -12879,9 +12913,10 @@ function тикПродолженияПятой(а,dt){
  for(const guard of а.патрули){guard.оглушен=Math.max(0,guard.оглушен-dt);if(guard.оглушен){guard.g.rotation.z=Math.sin(а.время*8)*.2;continue;}guard.g.rotation.z=0;киноИдти(guard.g,player.x,player.z,3.8,dt);if(Math.hypot(player.x-guard.g.position.x,player.z-guard.g.position.z)<1.5&&player.y<1.6&&!а.помехаКд){hurtPlayer(1,guard.g.position);а.помехаКд=2;}}
  if(Math.hypot(player.x-point.x,player.z-point.z)<3.5){save.fifthEscape=Math.min(4,save.fifthEscape+1);lastPoint={...point};saveNow();инфоПятой();if(save.fifthEscape===4)фильмПятой('пятаяПерелёт',()=>продолжениеГородаПятой('планета'));}
 }
-function доступныеСферы(){return Math.min(4,save.fifthPuzzleStage+2);}
+function доступныеСферы(){return ['mine','ferron'].includes(save.fifthPuzzleContext)?3:2;}
 function сфераМакет(i){const g=new THREE.Group(),s=СФЕРЫ_БЛИКА[i];propMesh(g,new THREE.SphereGeometry(.42,18,12),emisM(s.цвет,.75),0,0,0);propMesh(g,new THREE.TorusGeometry(.57,.05,8,24),emisM(s.цвет,.6),0,0,0).rotation.x=.7;return g;}
 function залСферБлика(){
+ if(!['mine','ferron'].includes(save.fifthPuzzleContext))save.fifthPuzzleStage=0;
  coop=false;unbindHero2();свояСцена('пятая',-1,'space',-8,20,Math.PI);
  const а=поход;Object.assign(а,{этап:'сферы',одиночно:true,сферныйБлик:true,предел:70,чек:0,маршрут:[],сферы:[],гнёзда:[],копии:[],запущены:false,прошло:0,подсказка:'',помехи:[]});
  одинВПятой(а);for(const id of ['bigMsg','titleCard','subs'])$(id).classList.add('hidden');subT=0;сменитьГерояКванта(makeGhost());player.lift=1.1;player.r=.65;player.y=.05;lastPoint={x:-8,z:20};hearts=diff().hearts||3;
@@ -12889,31 +12924,39 @@ function залСферБлика(){
  площадкиСферБлика(а);
  const dome=propMesh(world,new THREE.SphereGeometry(44,32,20),new THREE.MeshBasicMaterial({color:0x87baff,wireframe:true,transparent:true,opacity:.045,side:THREE.BackSide}),0,5,-5);
  const задача=ЗАДАЧИ_СФЕР[save.fifthPuzzleStage];
- for(const [i,p]of [{x:0,z:9},{x:8,z:-12}].entries()){
+ for(const [i,p]of (save.fifthPuzzleStage===0?[{x:0,z:10},{x:0,z:2}]:[{x:0,z:9},{x:8,z:-12}]).entries()){
   const g=propMesh(world,new THREE.TorusGeometry(1.1,.12,8,32),emisM(0xb8cfe1,.6),p.x,.16,p.z);g.rotation.x=Math.PI/2;
   а.гнёзда.push({...p,g,i});меткаПрохода('Гнездо '+(i+1),p.x,2.8,p.z);
  }
  for(let i=0;i<доступныеСферы();i++){
-  const [x,z]=[[-10,13],[11,3],[12,-20],[-11,-17]][i],g=сфераМакет(i);world.add(g);g.position.set(x,1.6,z);
+  const [x,z]=(save.fifthPuzzleStage===0?[[-8,20],[8,20]]:[[-10,13],[11,3],[12,-20],[-11,-17]])[i],g=сфераМакет(i);world.add(g);g.position.set(x,1.6,z);
   propMesh(world,new THREE.CylinderGeometry(.9,1.1,.65,16),metalM(0x687d98),x,.32,z);а.сферы.push({i,g,x,z});меткаПрохода(СФЕРЫ_БЛИКА[i].имя,x,3.1,z);
  }
  // Two different physical obstacles per room; the copies need the correct properties.
- for(let i=0;i<2;i++){
+ for(let i=0;i<(save.fifthPuzzleStage===0?0:2);i++){
   const type=задача.нужно[i],x=i?8:0,z=i?-21:0,g=new THREE.Group();world.add(g);g.position.set(x,0,z);а.помехи.push({g,type});
   if(type===0){for(const a of [-2.4,2.4])брус(g,a,.12,0,.15,.25,6,0xff7988);меткаПрохода(i?'Высокий уступ':'Разлом · нужен подъём',x,3.6,z);}
   if(type===1){for(let j=0;j<4;j++){const r=propMesh(g,new THREE.TorusGeometry(1.8,.07,6,24),emisM(0x64b5f6,.5),0,1.5,2-j*1.6);r.userData.поток=true;}меткаПрохода(save.fifthPuzzleStage===2?'Арка закрывается · нужен разгон':'Встречный поток · нужен разгон',x,4,z);}
-  if(type===2){брус(g,0,.2,0,4,.4,4,0x56a781);брус(g,0,3,-2,4.5,4,.35,0x496a6a);меткаПрохода('Тяжёлая нажимная плита',x,5.5,z);}
+  if(type===2){
+   for(const zf of [-2,2]){const fan=new THREE.Group();g.add(fan);fan.position.set(-4,1.8,zf);fan.rotation.y=Math.PI/2;
+    propMesh(fan,new THREE.TorusGeometry(1.3,.16,8,24),metalM(0x7d99a7),0,0,0);
+    const rotor=new THREE.Group();fan.add(rotor);rotor.userData.вентилятор=true;for(let j=0;j<4;j++){const blade=брус(rotor,0,.63,0,.38,1.2,.12,0x9fe5df);blade.rotation.z=j*Math.PI/2;blade.position.set(Math.sin(j*Math.PI/2)*.6,Math.cos(j*Math.PI/2)*.6,0);}а.помехи[i].вентиляторы??=[];а.помехи[i].вентиляторы.push(rotor);
+    for(let k=0;k<4;k++)брус(g,-1.7+k*1.1,.3,zf, .55,.04,.05,0xb7eae3);
+   }меткаПрохода('Вентиляторы · нужна тяжесть',x,4.7,z);
+  }
   if(type===3){брус(g,0,.04,0,4.5,.08,6,0x2d1f4d);const beam=брус(g,0,1.3,0,4.5,.12,.12,0xdb91ff);beam.userData.сканер=true;меткаПрохода('Тихий сканер · двигайся медленно',x,3.6,z);}
  }
  for(const x of [5,11])брус(world,x,3.2,-31,.4,6.4,.4,0x7b91b6);
  брус(world,8,6.4,-31,6.5,.5,.5,0x7b91b6);а.ворота=брус(world,8,2.5,-31,5.8,5,.3,0x7e72aa);
  меткаПрохода('Ворота копий',8,7.5,-31);
  $('roleAbilityBtn').classList.remove('hidden');$('roleAbilityBtn').textContent='🔮';$('roleAbilityBtn').title='Взять или установить сферу (H)';$('roleAbilityBtn').setAttribute('data-cap','СФЕРА · H');
- $('ghostBtn').classList.remove('hidden');$('ghostBtn').textContent='▶';$('ghostBtn').title='Запустить копии (Q)';$('ghostBtn').setAttribute('data-cap','КОПИИ · Q');
- а.открыто=!!(save.fifthPuzzleCleared&(1<<save.fifthPuzzleStage));if(а.открыто)а.ворота.position.y=8;
+ $('ghostBtn').classList.add('hidden');
+ а.открыто=save.fifthPuzzleContext==='ferron'?save.fifthFerronAnomaly:save.fifthPuzzleContext==='mine'?!!(save.fifthMinePuzzleBits&(1<<(save.fifthPuzzleStage-1))):!!(save.fifthPuzzleCleared&1);
+ if(save.fifthPuzzleStage===0){меткаПрохода('РАЗБЕГ → ЛЁГКОСТЬ → ПРЫЖОК',0,4,1);for(const x of [-2.7,2.7])брус(world,x,.08,1,.12,.16,2,0xff8595);}
+if(а.открыто)а.ворота.position.y=8;
  for(const label of а.метки)label.scale.multiplyScalar(.72);
  обновитьСферыБлика();player.mesh.position.set(player.x,player.y+player.lift,player.z);markShadows(world);инфоПятой();updateCamera(1);
- hint(а.открыто?(save.fifthPuzzleStage<2?'Ворота уже открыты. Пройди дальше к новым сферам.':'Головоломка решена. Выйди через последние ворота, чтобы закрыть пузырь.'):save.fifthPuzzleStage===0?'Блик: найди красную и синюю сферы. H / 🔮 — взять и поставить в гнездо, Q / ▶ — пустить копии.':save.fifthPuzzleStage===1?'Открылась зелёная сфера тяжести! Найди её и нажми копиями тяжёлую плиту.':'Открылась фиолетовая сфера замедления! Проведи копии через сканер.');
+ hint(а.открыто?'Ворота открыты — иди к выходу.':save.fifthPuzzleStage===0?'Блик: синюю сферу поставь первой, красную — второй. H — взять/поставить, копии бегут сами.':save.fifthPuzzleStage===1?'Новая зелёная сфера тяжести! Она удержит копии под вентиляторами. После ветра понадобится скорость.':'Здесь тоже сильный ветер. Сначала тяжесть, затем лёгкость: перелети на высокий уступ.');
 }
 // The sphere tint is local to this ghost; eyes keep their usual colours.
 function зарядитьСферойБлика(g,i){
@@ -12958,7 +13001,7 @@ function взятьСферуБлика(){
   save.fifthOrbCarry=item.i;save.fifthOrbFound|=1<<item.i;say('Блик',СФЕРЫ_БЛИКА[item.i].имя+'. '+СФЕРЫ_БЛИКА[item.i].эффект+'.',5);
  }
  зарядитьСферойБлика(player.mesh,save.fifthOrbCarry>=0?save.fifthOrbCarry:save.fifthOrbSlots[base+slot.i]);
- остановитьКопииБлика();saveNow();обновитьСферыБлика();sfx('chime');
+ saveNow();обновитьСферыБлика();sfx('chime');
 }
 function остановитьКопииБлика(){
  const а=поход;if(!а?.сферныйБлик)return;
@@ -12968,10 +13011,22 @@ function остановитьКопииБлика(){
 function запуститьКопииБлика(){
  const а=поход;if(state!=='play'||paused||!а?.сферныйБлик)return;остановитьКопииБлика();
  for(let i=0;i<3;i++){const g=makeGhost();world.add(g);g.scale.setScalar(.65);g.position.set(0,1.1,20+i*2);а.копии.push({g,шаг:0,сфера:-1,задержка:i*.8,готов:false});}
- а.запущены=true;sfx('chime');say('Блик','Мои копии, за мной! Посмотрим, сработает ли путь.',4);инфоПятой();
+ а.запущены=true;инфоПятой();
 }
 const ПУТЬ_КОПИЙ=[{x:0,z:9,slot:0},{x:0,z:0,obstacle:0},{x:0,z:-5},{x:8,z:-7},{x:8,z:-12,slot:1},{x:8,z:-21,obstacle:1},{x:8,z:-30}];
+const ПРЫЖОК_КОПИЙ=[{x:0,z:10,slot:0},{x:0,z:2,slot:1},{x:0,z:1,jump:true},{x:0,z:-13},{x:0,z:-23},{x:8,z:-25},{x:8,z:-31}];
+function тикПрыжкаКопии(а,c,dt){
+ if(c.прыжок!==undefined){c.прыжок=Math.min(1,c.прыжок+dt/1.45);c.g.position.set(0,1.1+Math.sin(c.прыжок*Math.PI)*5.5,1-14*c.прыжок);if(c.прыжок===1){delete c.прыжок;c.шаг=4;}return;}
+ const p=ПРЫЖОК_КОПИЙ[c.шаг];if(!p)return;
+ const dx=p.x-c.g.position.x,dz=p.z-c.g.position.z,d=Math.hypot(dx,dz);
+ if(d<.12){
+  if(p.slot!==undefined){c.сфера=save.fifthOrbSlots[p.slot];зарядитьСферойБлика(c.g,c.сфера);if(p.slot===0)c.разбег=c.сфера===1;}
+  if(p.jump){if(!c.разбег||c.сфера!==0){const msg='Сначала поставь скорость в первое гнездо, затем лёгкость во второе: без разбега бездну не перепрыгнуть.';if(а.подсказка!==msg){а.подсказка=msg;hint(msg);}c.шаг=0;c.сфера=-1;c.разбег=false;c.g.position.set(0,1.1,20);c.задержка=.8;зарядитьСферойБлика(c.g,-1);return;}c.прыжок=0;return;}
+  c.шаг++;if(c.шаг===ПРЫЖОК_КОПИЙ.length){c.готов=true;а.прошло++;инфоПятой();}
+ }else{const step=Math.min(d,dt*(c.сфера===1||c.разбег?9:5));c.g.position.x+=dx/d*step;c.g.position.z+=dz/d*step;}
+}
 function тикСферБлика(а,dt){
+ if(!а.запущены)запуститьКопииБлика();
  опораСферБлика(а);
  киноБликТик(player.mesh,dt);const base=save.fifthPuzzleStage*2;
  for(const o of а.сферы){
@@ -12981,23 +13036,33 @@ function тикСферБлика(а,dt){
  }
  const touched=save.fifthOrbCarry>=0?save.fifthOrbCarry:а.сферы.find(o=>Math.hypot(player.x-o.g.position.x,player.y+player.lift-o.g.position.y,player.z-o.g.position.z)<1.15)?.i;
  if(touched!==undefined)зарядитьСферойБлика(player.mesh,touched);свечениеСферыБлика(player.mesh,а.время);
+ а.помехи.forEach(o=>o.вентиляторы?.forEach(r=>r.rotation.z+=dt*13));
  а.помехи.forEach(({g})=>g.children.forEach(o=>{if(o.userData.сканер)o.position.z=Math.sin(а.время*1.5)*2.5;if(o.userData.поток)o.rotation.z+=dt;}));
  for(const c of а.копии){
   киноБликТик(c.g,dt);свечениеСферыБлика(c.g,а.время);if(c.готов)continue;c.задержка-=dt;if(c.задержка>0)continue;
+  if(save.fifthPuzzleStage===0){тикПрыжкаКопии(а,c,dt);continue;}
+  if(c.падение){c.g.position.x+=dt*3;c.g.position.y-=dt*6;if(c.g.position.y< -8){c.падение=false;c.шаг=0;c.сфера=-1;зарядитьСферойБлика(c.g,-1);c.g.position.set(0,1.1,20);c.задержка=.8;}continue;}
   const p=ПУТЬ_КОПИЙ[c.шаг];if(!p)continue;
   if(p.obstacle!==undefined&&Math.hypot(c.g.position.x-p.x,c.g.position.z-p.z)<4){
    const need=ЗАДАЧИ_СФЕР[save.fifthPuzzleStage].нужно[p.obstacle];
-   if(c.сфера!==need){const msg='Копия остановилась. Здесь нужна сфера «'+СФЕРЫ_БЛИКА[need].имя+'». Поменяй сферу в гнезде '+(p.obstacle+1)+'.';if(а.подсказка!==msg){а.подсказка=msg;hint(msg);}continue;}
+   if(c.сфера!==need){c.падение=true;const msg='Копия остановилась. Здесь нужна сфера «'+СФЕРЫ_БЛИКА[need].имя+'». Поменяй сферу в гнезде '+(p.obstacle+1)+'.';if(а.подсказка!==msg){а.подсказка=msg;hint(msg);}continue;}
    if(need===0)c.g.position.y+= (3.4-c.g.position.y)*Math.min(1,dt*5);
-   if(need===2)а.помехи[p.obstacle].g.children[1].position.y=6;
+   if(need===2)c.g.position.y=1.1;
   }else c.g.position.y+=(1.1-c.g.position.y)*Math.min(1,dt*3);
   c.g.scale.y=c.сфера===2?.5:.65;
   const dx=p.x-c.g.position.x,dz=p.z-c.g.position.z,d=Math.hypot(dx,dz),speed=c.сфера===1?9:c.сфера===3?1.8:c.сфера===2?3:5;
   if(d<.15){if(p.slot!==undefined){c.сфера=save.fifthOrbSlots[base+p.slot];зарядитьСферойБлика(c.g,c.сфера);}c.шаг++;if(c.шаг===ПУТЬ_КОПИЙ.length){c.готов=true;а.прошло++;инфоПятой();}}
   else{const step=Math.min(d,dt*speed);c.g.position.x+=dx/d*step;c.g.position.z+=dz/d*step;}
  }
- if(а.прошло===3&&!а.открыто){а.открыто=true;save.fifthPuzzleCleared|=1<<save.fifthPuzzleStage;saveNow();sfx('chime');say('Блик',save.fifthPuzzleStage<2?'Получилось! Ворота открыты. Идём дальше.':'Все копии добрались! Что же ждёт нас за пузырём?..',5);инфоПятой();}
- if(а.открыто){а.ворота.position.y+=(8-а.ворота.position.y)*Math.min(1,dt*3);if(Math.hypot(player.x-8,player.z+31)<3&&player.y<3){if(save.fifthPuzzleStage<2){save.fifthPuzzleStage++;save.fifthOrbCarry=-1;save.fifthOrbCheckpoint=0;saveNow();залСферБлика();}else if((save.fifthPuzzleCleared&7)===7){послеПузыряПятой();}}}
+ if(а.прошло===3&&!а.открыто){а.открыто=true;if(save.fifthPuzzleContext==='ferron')save.fifthFerronAnomaly=true;else if(save.fifthPuzzleContext==='mine')save.fifthMinePuzzleBits|=1<<(save.fifthPuzzleStage-1);else save.fifthPuzzleCleared|=1;saveNow();sfx('chime');say('Блик',save.fifthPuzzleStage<2?'Получилось! Ворота открыты. Идём дальше.':'Все копии добрались! Что же ждёт нас за пузырём?..',5);инфоПятой();}
+ if(а.открыто){а.ворота.position.y+=(8-а.ворота.position.y)*Math.min(1,dt*3);if(Math.hypot(player.x-8,player.z+31)<3&&player.y<3){
+  save.fifthOrbCarry=-1;save.fifthOrbCheckpoint=0;
+  if(save.fifthPuzzleContext==='ferron'){saveNow();планетаПятой('factory');}
+  else if(save.fifthPuzzleContext==='mine'&&save.fifthPuzzleStage===1){save.fifthPuzzleStage=2;saveNow();залСферБлика();}
+  else if(save.fifthPuzzleContext==='mine'){save.fifthMineAnomaly=true;saveNow();планетаПятой('crystals');}
+  else if(save.fifthPuzzleReturn||save.fifthBubbleClosed){saveNow();планетаПятой('factory');}
+  else послеПузыряПятой();
+ }}
 }
 МУЛЬТИКИ.пятаяРазлука={музыка:'lair',собрать(с){
  видПятой(true);городПятой(true);с.ч=киноЧеловек(COLORS[save.color].hex,save.suit,save.hat,9,16,Math.PI);с.д=мятежницаПятой();world.add(с.д);с.д.position.set(-10,0,8);с.б=киноБлик(-10,2,8);
@@ -13070,6 +13135,7 @@ function площадкаНовойПланеты(){
  return g;
 }
 function путьМятежницы(этап){
+ if(этап==='новаяПланета'){планетаПятой('casino');return;}
  const новая=этап==='новаяПланета',кДому=этап==='мятежницаДом',points=ДОРОГИ_МЯТЕЖНИЦЫ[кДому?'дом':'корабль'];
  const p=новая?{x:0,z:12}:points[Math.min(4,save.fifthRebelCheckpoint)];
  coop=false;unbindHero2();свояСцена('пятая',-1,новая?'space':'forest',p.x,p.z,Math.PI);
@@ -13131,6 +13197,7 @@ function площадкиСферБлика(а){
  if(stage===0)а.маршрут.push({x:-5,z:1,w:3,d:4});else а.маршрут.push({x:0,z:0,w:6,d:6});
  if(stage>=1)а.маршрут.push({x:12,z:-20,w:6,d:6});
  if(stage===2)а.маршрут.push({x:-7,z:-8,w:4,d:4},{x:-9,z:-12,w:4,d:3},{x:-11,z:-17,w:6,d:6});
+ if(stage===0)а.маршрут=[{x:0,z:20,w:24,d:12},{x:0,z:9,w:6,d:16},{x:0,z:-17,w:8,d:12},{x:4,z:-24,w:12,d:4},{x:8,z:-31,w:10,d:10},{x:-6,z:-3,w:3,d:4},{x:-6,z:-9,w:3,d:4}];
  for(const p of а.маршрут){
   p.y=p.y||0;брус(world,p.x,p.y-.5,p.z,p.w,1,p.d,0x344c6c);
   for(const s of [-1,1])брус(world,p.x+s*(p.w/2-.06),p.y+.025,p.z,.12,.05,p.d,0x8daed1);
@@ -13144,6 +13211,319 @@ function опораСферБлика(а){
  const i=а.маршрут.findIndex(p=>Math.abs(player.x-p.x)<p.w/2-.7&&Math.abs(player.z-p.z)<p.d/2-.7&&Math.abs(player.y-p.y)<.2);
  if(i>=0&&i!==а.чек){а.чек=i;lastPoint={x:а.маршрут[i].x,z:а.маршрут[i].z};save.fifthOrbCheckpoint=i;saveNow();}
 }
+
+/* V · Connected planets, crystal expedition and the flooded printer laboratory. */
+const ПЛАНЕТЫ_ПЯТОЙ=[
+ {id:'city',имя:'Мурок Сити',цвет:0xa971b5,описание:'Город императора Морока · улицы и клуб'},
+ {id:'factory',имя:'Феррон',цвет:0x73c1ac,описание:'Фабрики · обучение скорости и лёгкости'},
+ {id:'casino',имя:'Вегарис',цвет:0xeb82d2,описание:'Казино · усилитель связи Блика · место встречи'},
+ {id:'plans',имя:'Археон',цвет:0x9cbbe0,описание:'Человечек · Блики и чертежи прибора'},
+ {id:'crystals',имя:'Кварцон',цвет:0xbe9eee,описание:'Мятежница · шахта и четыре кристалла'},
+ {id:'appliances',имя:'Технолис',цвет:0x6ce1ca,описание:'Жители-приборы · мастер Чинильщик'},
+ {id:'frame',имя:'Каркас',цвет:0x85ab86,описание:'Человечек и Блики · секретная лаборатория'},
+ {id:'pirates',имя:'База Пиратов',цвет:0xd9a36b,описание:'Человечек и Блик · спасение пленного друга'}
+];
+function открытаПланетаПятой(id){return id==='pirates'&&save.fifthInvasionStopped||['city','factory','casino'].includes(id)||id==='plans'&&save.fifthTeamContact||id==='crystals'&&save.fifthBlueprint||id==='appliances'&&save.fifthBrokenCrystals||id==='frame'&&save.fifthBlueprint&&save.fifthRepairedCrystals;}
+function имяПланетыПятой(id){return ПЛАНЕТЫ_ПЯТОЙ.find(p=>p.id===id)?.имя||({inside:'Внутри Чинильщика',lab:'Каркас · лаборатория',power:'Каркас · нижний этаж',final:'Вегарис · Морок',flight:'Феррон · полёт на драконе'})[id]||id;}
+(function(){
+ const css=document.createElement('style');css.textContent='#fifthTravel{position:fixed;inset:0;z-index:20000;background:radial-gradient(ellipse at 70% 15%,#24385d,#080e21 70%);padding:24px;color:#eff7ff;overflow:auto;box-sizing:border-box;font-family:system-ui}#fifthTravel h2{margin:0 0 6px}#fifthTravel .routes{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px;max-width:1000px;margin:20px auto}#fifthTravel button{min-height:48px;color:#eff7ff;background:#172b46;border:1px solid #8cc9ed66;border-radius:16px;padding:14px;cursor:pointer;font:700 16px system-ui}#fifthTravel .route{text-align:left;min-height:130px}#fifthTravel .orb{display:block;width:40px;height:40px;border-radius:50%;box-shadow:inset -10px -8px 14px #0008,0 0 22px #ffffff18;margin-bottom:8px}#fifthTravel small{display:block;margin-top:8px;font-weight:400;line-height:1.4;color:#c4d5e7}#fifthTravel button:disabled{opacity:.42;cursor:default}#fifthInteract{position:fixed;z-index:28;bottom:115px;left:50%;transform:translateX(-50%);max-width:60vw;min-height:48px;padding:10px 18px;border:1px solid #b0f5da99;border-radius:14px;background:#12332fee;color:#e3fff4;font:700 15px system-ui;cursor:pointer;touch-action:manipulation}body.fifth-near #hint{visibility:hidden}@media(max-height:500px){#fifthTravel{padding:12px}#fifthTravel .routes{margin:10px auto;gap:8px}#fifthTravel .route{min-height:100px;padding:9px}#fifthInteract{bottom:100px;font-size:13px}}';document.head.appendChild(css);
+ const panel=document.createElement('div');panel.id='fifthTravel';panel.className='hidden';panel.innerHTML='<h2>Выбери планету</h2><div>Можно вернуться на уже открытые планеты. Найденные предметы сохраняются.</div><div class="routes"></div><button id="fifthTravelClose">Остаться на планете</button>';document.body.appendChild(panel);
+ const action=document.createElement('button');action.id='fifthInteract';action.className='hidden';action.onclick=()=>действиеПланетПятой();document.body.appendChild(action);
+ $('fifthTravelClose').onclick=()=>{$('fifthTravel').classList.add('hidden');paused=false;state='play';};
+})();
+function картаПятой(){
+ if(!поход?.планета||state!=='play')return;paused=true;state='route';$('fifthInteract').classList.add('hidden');
+ const list=$('fifthTravel').querySelector('.routes');list.replaceChildren();
+ for(const [i,p]of ПЛАНЕТЫ_ПЯТОЙ.entries()){
+  const b=document.createElement('button');b.className='route';b.disabled=!открытаПланетаПятой(p.id);b.dataset.planet=p.id;
+  const orb=document.createElement('span');orb.className='orb';orb.style.background='#'+p.цвет.toString(16).padStart(6,'0');b.append(orb,document.createTextNode((i+1)+'. '+p.имя));
+  const small=document.createElement('small');small.textContent=p.описание+(b.disabled?' · откроется по истории':'');b.append(small);b.onclick=()=>лететьНаПланетуПятой(p.id);list.append(b);
+ }$('fifthTravel').classList.remove('hidden');
+}
+function лететьНаПланетуПятой(id){
+ if(!открытаПланетаПятой(id))return;save.fifthPlanet=id;save.fifthStory='планеты';saveNow();$('fifthTravel').classList.add('hidden');paused=false;
+ запуститьМультик('пятаяПерелётМаршрута',()=>планетаПятой(id));
+}
+function точкаПятой(a,x,z,label,run,ready=()=>true){a.точкиДействий.push({x,z,label,run,ready});}
+function ближайшееДействиеПятой(){if(!поход?.планета||state!=='play'||paused||player.y>3)return null;return поход.точкиДействий.filter(o=>o.ready()&&Math.hypot(player.x-o.x,player.z-o.z)<3.3).sort((a,b)=>Math.hypot(player.x-a.x,player.z-a.z)-Math.hypot(player.x-b.x,player.z-b.z))[0];}
+function действиеПланетПятой(){const p=ближайшееДействиеПятой();if(p){$('fifthInteract').classList.add('hidden');p.run();if(state==='play'&&поход?.планета)инфоПланетПятой();}}
+function счётБитовПятой(n){return [1,2,4,8].filter(b=>n&b).length;}
+function земляПятой(a,color=0x5e7183,w=112,d=150){
+ a.маршрут=[{x:0,z:-25,w,d,y:0}];брус(world,0,-.55,-25,w,1.1,d,color);
+ for(const x of [-w/2,w/2]){брус(world,x,1,-25,1,2,d,0x354752);addSolid(x,-25,.5,d/2,2);}
+ for(const z of [-25-d/2,-25+d/2]){брус(world,0,1,z,w,2,1,0x354752);addSolid(0,z,w/2,.5,2);}
+ const paths=[[{x:0,z:30},{x:0,z:8},{x:-24,z:-8},{x:-24,z:-40},{x:0,z:-56}],[{x:0,z:8},{x:25,z:-5},{x:25,z:-40},{x:0,z:-56}]];
+ for(const points of paths)тропинкаМятежницы(world,points);
+}
+function корабльПятой(a,x=0,z=34){const ship=киноКорабль(x,2,z);ship.mesh.scale.setScalar(.6);a.корабльМаршрута=ship;меткаПрохода('КОРАБЛЬ · ВЫБОР ПЛАНЕТЫ',x,5,z-5);точкаПятой(a,x,z-6,'🚀 Выбрать планету · H',картаПятой);}
+function корпусЗданияПятой(x,z,w,d,h,color){брус(world,x,h/2,z,w,h,d,color);addSolid(x,z,w/2,d/2,h);for(const xx of [-w*.28,0,w*.28])брус(world,x+xx,h*.65,z+d/2+.03,w*.15,h*.25,.06,0x96ccd9);}
+function бликиПятой(){const g=makeGhost();зарядитьСферойБлика(g,2);g.userData.блики=true;return g;}
+function планетаПятой(id){
+ if(!['city','factory','casino','plans','crystals','appliances','inside','frame','lab','power','final','flight','pirates'].includes(id))id='casino';
+ coop=false;unbindHero2();свояСцена('пятая',-1,['city','casino','lab','power','final'].includes(id)?'lair':id==='crystals'?'cave':'space',0,22,Math.PI);
+ const a=поход;Object.assign(a,{этап:'планеты',планета:id,одиночно:true,мятежница:['casino','crystals','appliances','inside'].includes(id),бликРядом:['casino','crystals','appliances','inside'].includes(id),бликиРядом:['plans','frame','lab','power'].includes(id)&&save.fifthBlikiFound,чек:0,предел:260,маршрут:[],точкиДействий:[],живые:[],снарядыПланеты:[],таймер:0});
+ if(a.мятежница)сменитьГерояКванта(мятежницаПятой());одинВПятой(a);ghost.mesh.visible=a.бликРядом;
+ if(a.бликиРядом){ghost.mesh.visible=true;зарядитьСферойБлика(ghost.mesh,2);a.бликРядом=true;}
+ if(a.бликРядом){$('ghostBtn').classList.remove('hidden');$('ghostBtn').textContent='👻';$('ghostBtn').title='Позвать призрака (Q)';$('ghostBtn').setAttribute('data-cap','ПРИЗРАК · Q');}
+ for(const ui of ['bigMsg','titleCard','subs'])$(ui).classList.add('hidden');subT=0;
+ player.y=.05;lastPoint={x:0,z:22};hearts=diff().hearts||3;save.fifthStory='планеты';save.fifthPlanet=id;save.crystalStage='пятаяГлава';
+ if(save.fifthReunited&&!a.мятежница&&!a.бликиРядом){a.бликРядом=true;ghost.mesh.visible=true;}
+ if(id==='city'){
+  видПятой(true);городПятой(true);a.маршрут=[{x:0,z:-75,w:130,d:280,y:0}];корпусКлуба(world);корабльПятой(a,0,49);
+  for(const [x,z]of [[-18,8],[21,-62],[-17,-119],[20,-180]]){const g=киноЧеловек(0x7584ad,'tshirt','cap',x,z,0);a.живые.push(g);точкаПятой(a,x,z,'💬 Поговорить · H',()=>say('Житель','В городе появились новые проходы. До дальнего сквера можно дойти и по правой, и по левой улице.',5));}
+  hint('Мурок Сити: можно снова погулять по улицам. Корабль ждёт на южной площадке.');
+ }else if(id==='factory'){
+  фабрикаПятой();a.маршрут=[{x:0,z:-12,w:70,d:110,y:0}];корабльПятой(a,-15,32);
+  кольцоПрохода(world,0,2.4,-34,0x92beff);точкаПятой(a,0,-32,'🔮 Обучение Блика · H',()=>{save.fifthPuzzleContext='factory';save.fifthPuzzleStage=0;save.fifthPuzzleReturn=true;save.fifthOrbCheckpoint=0;save.fifthOrbCarry=-1;save.fifthPuzzleCleared&=~1;saveNow();залСферБлика();});
+  меткаПрохода('СКОРОСТЬ + ЛЁГКОСТЬ',0,5,-34);hint('Феррон: осмотри фабрики или снова потренируй прыжок копий.');if(save.fifthEmperorSeen)возвращениеФеррон(a);
+ }else if(id==='casino'){земляПятой(a,0x4c426e);построитьКазиноПятой(a);корабльПятой(a);}
+ else if(id==='plans'){земляПятой(a,0x7b877f);построитьАрхеон(a);корабльПятой(a);}
+ else if(id==='crystals'){земляПятой(a,0x77718b);построитьШахтуПятой(a);корабльПятой(a);}
+ else if(id==='appliances'){земляПятой(a,0x527a80);построитьТехнолис(a);корабльПятой(a);}
+ else if(id==='inside')внутриЧинильщика(a);
+ else if(id==='frame'){земляПятой(a,0x435f63);корпусЗданияПятой(0,-62,36,22,15,0x344c51);неоноваяВывеска(world,'КАРКАС · ЛАБОРАТОРИЯ',0,13,-50.8,'#a4d5bc');точкаПятой(a,0,-47,'⬇ Спуститься в лабораторию · H',()=>планетаПятой('lab'));корабльПятой(a);}
+ else if(id==='lab'||id==='power')лабораторияКаркаса(a,id==='power');
+ else if(id==='final')аренаМорокаПятой(a);
+ else if(id==='flight')полётФеррона(a);
+ else if(id==='pirates')базаПиратов(a);
+ for(const label of a.метки)label.scale.multiplyScalar(.45);
+ saveNow();markShadows(world);инфоПланетПятой();updateCamera(1);
+}
+function построитьКазиноПятой(a){
+ for(const x of [-40,40])for(const z of [8,-28,-70])корпусЗданияПятой(x,z,16,20,16+(z===-28?10:0),0x43365c);
+ брус(world,0,.03,-43,54,.06,48,0x472d5b);for(const x of [-28,28])брус(world,x,3,-43,.4,6,48,0xb669c0);
+ неоноваяВывеска(world,'ВЕГАРИС · КАЗИНО «КОМЕТА»',0,10,-67,'#ffc6ed');
+ for(const x of [-22,22])for(const z of [-30,-43,-56]){брус(world,x,1.2,z,2.5,2.4,1.5,0x26374d);брус(world,x,1.65,z+.78,2,1.1,.08,0xb8a1ea);}
+ a.злодеи=save.fifthCasinoHits.map((hits,i)=>{const g=киноЧеловек(i?0x70469e:0xa94e6f,'armor','none',i?8:-8,-44,0);g.scale.setScalar(1.5);g.visible=hits<3;меткаПрохода(i?'Вольт · 3 удара':'Шулер · 3 удара',i?8:-8,4,-44);return {g,i,cd:0,shot:1.6+i,home:i?8:-8};});
+ const relay=приборИзмерений();world.add(relay);relay.position.set(0,1,-58);relay.scale.setScalar(.8);a.усилитель=relay;
+ точкаПятой(a,0,-56,'📡 Забрать усилитель связи · H',()=>{save.fifthRelay=true;saveNow();сценаПланетПятой('связьКоманды');},()=>save.fifthCasinoHits.every(h=>h===3)&&!save.fifthTeamContact);
+ if(save.fifthTeamContact){неоноваяВывеска(world,'ВСТРЕЧА КОМАНДЫ',0,4,-8,'#c7ffe6');точкаПятой(a,0,-7,'🛠 Объединить компоненты · H',()=>сценаПланетПятой('сборкаПрибора'),()=>save.fifthFrame&&save.fifthRepairedCrystals&&!save.fifthDeviceBuilt);}
+ hint(save.fifthTeamContact?'Команда на связи. У корабля выбирай следующую планету.':'В казино два злодея! Уклоняйся от зарядов и бей их кнопкой удара. Победа откроет усилитель связи Блика.');
+}
+function построитьАрхеон(a){
+ for(const [x,z]of [[-36,-6],[36,-22],[-35,-59],[35,-75]])корпусЗданияПятой(x,z,17,18,10,0x879697);
+ for(const [x,z]of [[-23,-14],[24,-41],[0,-73]]){for(const side of [-1,1])брус(world,x+side*4,3,z,.6,6,.6,0xc4bba0);брус(world,x,6,z,8.5,.6,.7,0xc4bba0);}
+ if(!save.fifthBlikiFound){a.блики=бликиПятой();world.add(a.блики);a.блики.position.set(-8,2,4);точкаПятой(a,-8,4,'💬 Познакомиться с Блики · H',()=>сценаПланетПятой('встречаБлики'));}
+ const pts=[[-23,-14],[24,-41],[0,-73]];
+ for(const [i,[x,z]]of pts.entries()){const g=брус(world,x,1,z,1.5,2,1,save.fifthPlanPanels&(1<<i)?0x6cdbbc:0x7fa8de);точкаПятой(a,x,z+2,'📐 Считать лист чертежа · H',()=>{save.fifthPlanPanels|=1<<i;g.material.color.setHex(0x6cdbbc);if(save.fifthPlanPanels===7){save.fifthBlueprint=true;say('Блики','Чертежи собраны! Передадим их команде. Теперь мятежница может отправиться на Кварцон.',6);}else say('Блики','Есть ещё один лист! Осмотрим остальные арки.',4);saveNow();},()=>save.fifthBlikiFound&&!(save.fifthPlanPanels&(1<<i)));}
+ hint('Археон: перед древним архивом летает знакомый призрак. Познакомься с ним, затем ищи три листа чертежа в разных двориках.');
+}
+function построитьШахтуПятой(a){
+ for(const x of [-44,44])for(const z of [-20,-48,-80]){propMesh(world,new THREE.DodecahedronGeometry(10,0),plastic(0x55506e),x,7,z);addSolid(x,z,7,7,14);}
+ for(const [i,[x,z]]of [[-16,3],[16,-6],[-20,-21]].entries()){const g=киноЧеловек([0xddb067,0x83a6ca,0x97c78f][i],'jumpsuit','cap',x,z,0);a.живые.push(g);точкаПятой(a,x,z,'💬 Поговорить с шахтёром · H',()=>say('Шахтёр','Нам нужны четыре кристалла. Пространственная аномалия перекрыла питание бура. Блик может пройти внутрь!',6));}
+ for(const z of [-40,-56,-73]){for(const x of [-13,13])брус(world,x,4,z,1,8,1,0x92745f);брус(world,0,8,z,27,1,1,0x92745f);}
+ a.аномалия=propMesh(world,new THREE.SphereGeometry(3,24,16),new THREE.MeshBasicMaterial({color:0x9caaff,wireframe:true,transparent:true,opacity:.35}),0,3,-35);a.аномалия.visible=!save.fifthMineAnomaly;
+ точкаПятой(a,0,-31,'🔮 Войти Бликом в аномалию · H',()=>{save.fifthPuzzleContext='mine';save.fifthPuzzleStage=save.fifthMinePuzzleBits&1?2:1;save.fifthOrbCheckpoint=0;save.fifthOrbCarry=-1;saveNow();залСферБлика();},()=>!save.fifthMineAnomaly);
+ a.бур=new THREE.Group();world.add(a.бур);a.бур.position.set(0,2.3,-68);const cone=propMesh(a.бур,new THREE.ConeGeometry(2.5,6,12),metalM(0xa4bac4),0,0,-1);cone.rotation.x=-Math.PI/2;for(let i=0;i<4;i++){const r=propMesh(a.бур,new THREE.TorusGeometry(2-i*.35,.15,6,24),metalM(0x7d919e),0,0,1-i);r.rotation.z=i*.6;}
+ брус(world,0,1,-62,8,2,6,0x9b7549);addSolid(0,-62,4,3,2);
+ const lever=рычагПятой(-7,-57,save.fifthDrill);точкаПятой(a,-7,-55,'⚙ Запустить бур · H',()=>{if(!save.fifthMineAnomaly){hint('Сначала закрой пространственную аномалию: бур пока обесточен.');return;}a.бурТ=5;lever.rotation.x=-.8;say('Мятежница','Питание есть! Запускаю бур!',4);},()=>!save.fifthDrill&&!a.бурТ);
+ a.кристаллы=[];for(const [i,[x,z]]of [[-22,-48],[22,-48],[-20,-76],[20,-76]].entries()){const g=propMesh(world,new THREE.OctahedronGeometry(1.15),emisM([0x93d9ff,0xd3a4ff,0x85edbe,0xffd68c][i],.7),x,1.5,z);a.кристаллы.push(g);g.visible=save.fifthDrill&&!(save.fifthMineCrystals&(1<<i));точкаПятой(a,x,z,'💎 Забрать кристалл '+(i+1)+' · H',()=>{save.fifthMineCrystals|=1<<i;g.visible=false;saveNow();if(save.fifthMineCrystals===15&&!save.fifthBrokenCrystals)сценаПланетПятой('поломкаКристаллов');else sfx('chime');},()=>save.fifthDrill&&!(save.fifthMineCrystals&(1<<i)));}
+ hint('Кварцон: поговори с шахтёрами, закрой аномалию и запусти бур. Кристаллы лежат в четырёх ответвлениях шахты.');
+}
+function рычагПятой(x,z,on=false){брус(world,x,.55,z,1.1,1.1,1.1,0x405e6d);const p=new THREE.Group();p.position.set(x,1.05,z);world.add(p);брус(p,0,.45,0,.12,.9,.12,0xc1d4d7);propMesh(p,new THREE.SphereGeometry(.21,10,8),emisM(on?0x75edb4:0xffb565,.6),0,.9,0);p.rotation.x=on?-.8:.6;return p;}
+function приборЖительПятой(x,z,type=0){const g=new THREE.Group();world.add(g);g.position.set(x,0,z);брус(g,0,1.2,0,1.8,2.4,1.3,[0xc4e4df,0xb2c2e1,0xe1b88a][type%3]);if(type%3===0)propMesh(g,new THREE.TorusGeometry(.55,.12,8,20),metalM(0x77989c),0,1.2,.72);else if(type%3===1){брус(g,.5,1.4,.75,.1,.6,.1,0x6c7d91);брус(g,0,1.65,.71,1.7,.05,.04,0x6c7d91);}else{g.scale.y=.7;for(const x of [-.35,.35]){брус(g,x,2.4,0,.18,.04,.8,0x384551);брус(g,x,2.6,0,.15,.4,.65,0xe7be82);}}for(const x of [-.42,.42]){propMesh(g,new THREE.SphereGeometry(.13,10,8),emisM(0x8be5fa,.7),x,2,.73);propMesh(g,new THREE.SphereGeometry(.25,10,8),plastic(0x334857),x,.22,0);}return g;}
+function чинильщикПятой(x=0,z=-42){const g=new THREE.Group();world.add(g);g.position.set(x,0,z);брус(g,0,5,0,10,10,6,0x79a9a0);брус(g,0,11.4,0,7,3,5,0xa6cfc2);for(const xx of [-2,2])propMesh(g,new THREE.SphereGeometry(.65,12,10),emisM(save.fifthRepairLevers===7?0x8affc1:0xdd8a63,.6),xx,11.7,2.6);for(const xx of [-6.5,6.5]){брус(g,xx,5,0,2,7,2,0x476d6d);propMesh(g,new THREE.SphereGeometry(1.2,12,10),metalM(0x9bb7ad),xx,1.3,0);}брус(g,0,2,3.05,3,4,.2,0x182c35);неоноваяВывеска(g,'ЧИНИЛЬЩИК',0,8.2,3.1,'#c6ffe9');return g;}
+function построитьТехнолис(a){
+ for(const [i,[x,z]]of [[-18,10],[21,3],[-25,-18],[25,-28],[-18,-57],[22,-65]].entries()){const g=приборЖительПятой(x,z,i);g.userData.дом={x,z};g.userData.прибор=true;a.живые.push(g);точкаПятой(a,x,z,'💬 Житель Технолиса · H',()=>say(['Стиральная машина','Холодильник','Тостер'][i%3],['Я сегодня отстирала целую гору белья! А Чинильщик совсем загрустил: у него отключилось питание.','У меня всё по полочкам. Даже замороженные новости! Наш мастер ждёт вас у большого здания.','Тосты готовы! Чтобы починить мастера, включите три рычага внутри его корпуса.'][i%3],6));}
+ for(const x of [-40,40])for(const z of [10,-30,-70])корпусЗданияПятой(x,z,15,18,12,0x638d95);
+ a.чинильщик=чинильщикПятой();addSolid(0,-42,5,3,10);
+ точкаПятой(a,0,-36,'🔧 Войти внутрь Чинильщика · H',()=>планетаПятой('inside'),()=>save.fifthRepairLevers!==7);
+ точкаПятой(a,0,-36,'💎 Починить четыре кристалла · H',()=>сценаПланетПятой('ремонтКристаллов'),()=>save.fifthRepairLevers===7&&!save.fifthRepairedCrystals);
+ hint(save.fifthRepairedCrystals?'Четыре кристалла восстановлены. Можно лететь на Каркас.':'Технолис: Чинильщик сломался. Войди через люк на его груди и включи три рычага.');
+}
+function внутриЧинильщика(a){
+ земляПятой(a,0x304855,54,104);for(const x of [-25,25])for(const z of [-5,-29,-53])propMesh(world,new THREE.TorusGeometry(3,.6,10,24),metalM(0x8fa8b1),x,4,z).rotation.y=Math.PI/2;
+ for(const [i,[x,z]]of [[-17,-8],[17,-32],[0,-65]].entries()){const l=рычагПятой(x,z,!!(save.fifthRepairLevers&(1<<i)));меткаПрохода('Рычаг '+(i+1),x,3,z);точкаПятой(a,x,z+1.5,'🔧 Потянуть рычаг '+(i+1)+' · H',()=>{save.fifthRepairLevers|=1<<i;l.rotation.x=-.8;saveNow();sfx('chime');if(save.fifthRepairLevers===7)say('Чинильщик','Питание восстановлено! Выходите наружу, я починю ваши кристаллы.',6);},()=>!(save.fifthRepairLevers&(1<<i)));}
+ for(const [x,z,w]of [[7,0,22],[-7,-23,22],[7,-48,22]]){брус(world,x,1.1,z,w,2.2,1,0x426373);addSolid(x,z,w/2,.5,2.2);}
+ меткаПрохода('ВЫХОД',0,4,25);точкаПятой(a,0,25,'↩ Выйти из Чинильщика · H',()=>планетаПятой('appliances'));
+}
+function инфоПланетПятой(){
+ const a=поход;if(!a?.планета)return;const id=a.планета;
+ $('worldCard').textContent='V · '+имяПланетыПятой(id);
+ const tasks={city:'Исследуй улицы · корабль на южной площадке',factory:'Скорость + лёгкость · повтори обучение Блика',casino:save.fifthDeviceBuilt?'Прибор восстановлен · приготовься к Мороку':save.fifthFrame&&save.fifthRepairedCrystals?'Вернись к месту встречи и собери прибор':save.fifthTeamContact?'Лети на Археон за чертежами':'Победи двух злодеев и забери усилитель связи',plans:save.fifthBlueprint?'Чертежи у нас · дальше Кварцон':save.fifthBlikiFound?'Найди три листа чертежа в арках':'Познакомься с Блики у архива',crystals:!save.fifthMineAnomaly?'Закрой аномалию у шахты':!save.fifthDrill?'Запусти бур рычагом':save.fifthBrokenCrystals?'Кристаллы разбились · нужен Чинильщик':'Найди четыре кристалла в шахте',appliances:save.fifthRepairedCrystals?'Кристаллы целы · можно лететь на Каркас':save.fifthRepairLevers===7?'Вернись к Чинильщику с кристаллами':'Зайди внутрь сломанного Чинильщика',inside:'Потяни три рычага и выйди наружу',frame:'Найди вход в секретную лабораторию',lab:save.fifthFrame?'Каркас готов · возвращайся к кораблю':save.fifthJabFamily?'Семья Жаблоидов помогла с питанием · запусти принтер':'Доберись до принтера · отвлекай Жаблоида мухами',power:save.fifthJabFamily?'Вернись к принтеру на верхнем этаже':'Ищи питание внизу · осторожно, здесь кто-то есть',final:'Отбивай заряды Морока ударом · уворачивайся',flight:'Дракон: закрой три портала нашествия',pirates:save.fifthPirateRescued?'Друг спасён · продолжение следует':'Отключи два замка и освободи пирата'};
+ if(id==='factory'&&save.fifthEmperorSeen)tasks.factory=save.fifthInvasionStopped?'Нашествие остановлено · лети на Базу Пиратов':save.fifthFerronAnomaly?'Оседлай дракона и закрой порталы':'Мятежница и Блики: освободи дракона из аномалии';
+ $('taskCard').textContent=tasks[id];$('symbolCard').classList.remove('hidden');$('symbolCard').textContent=id==='inside'?'Рычаги '+счётБитовПятой(save.fifthRepairLevers)+' / 3':id==='plans'?'Чертежи '+счётБитовПятой(save.fifthPlanPanels)+' / 3':id==='crystals'?'Кристаллы '+счётБитовПятой(save.fifthMineCrystals)+' / 4':id==='final'?'Морок: '+(6-save.fifthMorokHits)+' / 6':'Чертежи '+(save.fifthBlueprint?'✓':'—')+' · кристаллы '+(save.fifthRepairedCrystals?'✓':'—')+' · каркас '+(save.fifthFrame?'✓':'—');
+}
+function зарядВрагаПятой(a,g,color){const shot=propMesh(world,new THREE.SphereGeometry(.4,12,8),emisM(color,.8),g.position.x,1.2,g.position.z);const v=new THREE.Vector3(player.x-shot.position.x,0,player.z-shot.position.z).normalize().multiplyScalar(6);a.снарядыПланеты.push({g:shot,v,t:7,отбит:false});}
+function ударНаПланетеПятой(radius){
+ const a=поход;let hit=false;
+ for(const b of a.злодеи||[]){if(!b.g.visible||b.cd>0||Math.hypot(player.x-b.g.position.x,player.z-b.g.position.z)>radius+1||player.y>3)continue;save.fifthCasinoHits[b.i]=Math.min(3,save.fifthCasinoHits[b.i]+1);b.cd=.7;b.g.visible=save.fifthCasinoHits[b.i]<3;puff(b.g.position.x,2,b.g.position.z,0xeaa4ee,12);hit=true;saveNow();}
+ for(const box of a.мухи||[]){if(box.t<=0&&Math.hypot(player.x-box.x,player.z-box.z)<radius+1){box.t=7;box.g.visible=false;box.swarm.visible=true;a.приманка=box;hit=true;hint('Жаблоид отвлёкся на мух! Перебегай в соседний коридор.');}}
+ for(const t of a.генераторы||[]){if(t.g.visible&&Math.hypot(player.x-t.g.position.x,player.z-t.g.position.z)<radius+5){save.fifthDragonTargets|=1<<t.i;t.g.visible=false;hit=true;saveNow();}}
+ for(const t of a.стражиПиратов||[]){if(t.g.visible&&Math.hypot(player.x-t.g.position.x,player.z-t.g.position.z)<radius+1){save.fifthPirateGuards|=1<<t.i;t.g.visible=false;hit=true;saveNow();}}
+ if(a.планета==='final')for(const s of a.снарядыПланеты){if(!s.отбит&&Math.hypot(player.x-s.g.position.x,player.z-s.g.position.z)<radius+1){s.отбит=true;s.t=5;hit=true;s.g.material.color.setHex(0x8feaff);}}
+ return hit;
+}
+function тикПланетПятой(a,dt){
+ a.таймер+=dt;
+ if(a.вступлениеНашествия){a.вступлениеНашествия=false;сценаПланетПятой('нашествие');return;}
+ if(a.верхом){a.верхом.position.set(player.x,player.y-.7,player.z);a.верхом.rotation.y=player.mesh.rotation.y;a.верхом.userData.wings.forEach((w,i)=>w.rotation.z=Math.sin(a.время*6)*(i?-.4:.4));if(save.fifthDragonTargets===7&&!save.fifthInvasionStopped){сценаПланетПятой('нашествиеКонец');return;}}
+ for(const t of a.стражиПиратов||[]){if(!t.g.visible||!save.fifthPirateBriefed)continue;t.cd=Math.max(0,t.cd-dt);if(Math.hypot(player.x-t.g.position.x,player.z-t.g.position.z)<14)киноИдти(t.g,player.x,player.z,2.4,dt);if(Math.hypot(player.x-t.g.position.x,player.z-t.g.position.z)<1.4&&!t.cd){hurtPlayer(1,t.g.position);t.cd=3;}}const act=ближайшееДействиеПятой();$('fifthInteract').classList.toggle('hidden',!act);if(act)$('fifthInteract').textContent=act.label;document.body.classList.toggle('fifth-near',!!act);
+ a.живые.forEach((g,i)=>{g.rotation.y=Math.sin(a.время*.4+i)*.3;if(g.userData.прибор){const h=g.userData.дом;g.position.x=h.x+Math.sin(a.время*.6+i)*.8;g.position.z=h.z+Math.cos(a.время*.6+i)*.5;g.children.filter(o=>o.position.y<.3).forEach(o=>o.rotation.x+=dt*2);}});if(a.бликиРядом)свечениеСферыБлика(ghost.mesh,a.время);
+ for(const b of a.злодеи||[]){if(!b.g.visible)continue;b.cd=Math.max(0,b.cd-dt);b.shot-=dt;b.g.rotation.y=Math.atan2(player.x-b.g.position.x,player.z-b.g.position.z);if(Math.hypot(player.x-b.g.position.x,player.z-b.g.position.z)<27&&b.shot<=0){зарядВрагаПятой(a,b.g,0xf5a3d8);b.shot=2.8;}b.g.position.y=Math.sin(a.время*3)*.07;}
+ for(let i=a.снарядыПланеты.length-1;i>=0;i--){const s=a.снарядыПланеты[i];s.t-=dt;if(s.отбит&&a.морок){const v=a.морок.position.clone().add(new THREE.Vector3(0,2,0)).sub(s.g.position);if(v.length()<1.6){s.t=0;save.fifthMorokHits=Math.min(6,save.fifthMorokHits+1);saveNow();инфоПланетПятой();}else s.g.position.addScaledVector(v.normalize(),dt*24);}else{s.g.position.addScaledVector(s.v,dt);if(Math.hypot(player.x-s.g.position.x,player.z-s.g.position.z)<.9&&player.y<1.6){hurtPlayer(1,s.g.position);s.t=0;}}if(s.t<=0){s.g.removeFromParent();s.g.geometry.dispose();s.g.material.dispose();a.снарядыПланеты.splice(i,1);}}
+ if(a.бурТ){a.бурТ=Math.max(0,a.бурТ-dt);a.бур.rotation.z+=dt*9;if(a.бурТ===0){save.fifthDrill=true;saveNow();a.кристаллы.forEach((g,i)=>g.visible=!(save.fifthMineCrystals&(1<<i)));say('Шахтёр','Бур открыл четыре залежи! Забирайте кристаллы.',5);инфоПланетПятой();}}
+ a.кристаллы?.forEach((g,i)=>{g.rotation.y+=dt;g.position.y=1.5+Math.sin(a.время*2+i)*.15;});
+ if(a.планета==='lab'||a.планета==='power')тикКаркаса(a,dt);
+ if(a.планета==='final'){a.морок.position.y=3+Math.sin(a.время)*.4;a.морок.rotation.y=Math.atan2(player.x,player.z+38);a.морокТ-=dt;if(a.морокТ<=0){зарядВрагаПятой(a,a.морок,0xc5a0ff);a.морокТ=2.7;}if(save.fifthMorokHits>=6&&!save.fifthMorokStopped){save.fifthMorokStopped=true;saveNow();сценаПланетПятой('послеМорока');}}
+}
+
+function жаблоидПятой(color=0xd6c56a){
+ const g=new THREE.Group(),skin=plastic(color),belly=plastic(0xffed9b);
+ propMesh(g,new THREE.SphereGeometry(1.45,22,16),skin,0,1.3,0).scale.set(1.35,.8,1.2);
+ propMesh(g,new THREE.SphereGeometry(1.2,20,14),belly,0,1.1,.65).scale.set(1.3,.65,.7);
+ const head=new THREE.Group();g.add(head);head.position.set(0,1.8,.9);
+ propMesh(head,new THREE.SphereGeometry(1.25,24,16),skin,0,0,0).scale.set(1.45,.65,1);
+ const mouth=new THREE.QuadraticBezierCurve3(new THREE.Vector3(-.85,-.2,1.13),new THREE.Vector3(0,.35,1.4),new THREE.Vector3(.85,-.2,1.13));propMesh(head,new THREE.TubeGeometry(mouth,20,.035,6,false),plastic(0x57462c),0,0,0);
+ for(const x of [-.9,.9]){propMesh(head,new THREE.SphereGeometry(.55,16,12),skin,x,.53,0);propMesh(head,new THREE.SphereGeometry(.46,18,14),plastic(0xf4f4a5),x,.58,.34);propMesh(head,new THREE.SphereGeometry(.26,16,12),plastic(0x131b17),x,.58,.72);}
+ const feet=[];for(const x of [-1.4,1.4])for(const z of [-.65,.8]){const f=new THREE.Group();g.add(f);f.position.set(x,.55,z);propMesh(f,new THREE.SphereGeometry(.58,12,10),skin,0,0,0).scale.set(1,.65,1.4);for(let t=-1;t<=1;t++)propMesh(f,new THREE.SphereGeometry(.18,8,6),skin,t*.25,-.28,.6).scale.set(.7,.5,1.8);feet.push(f);}
+ for(let i=0;i<8;i++)propMesh(g,new THREE.SphereGeometry(.13,8,6),plastic(0x71823e),Math.sin(i*2.4)*1.3,2.1,Math.cos(i*2.4)*.7);
+ for(const side of [-1,1]){
+  const fin=new THREE.Shape();fin.moveTo(side*1.1,.2);fin.lineTo(side*1.8,1.05);fin.lineTo(side*2.15,.42);fin.lineTo(side*1.95,-.22);fin.lineTo(side*1.1,-.12);fin.closePath();
+  const mesh=new THREE.Mesh(new THREE.ShapeGeometry(fin),new THREE.MeshPhongMaterial({color:0xe79888,side:THREE.DoubleSide}));head.add(mesh);mesh.position.z=.05;
+  for(const [x,y]of [[1.8,1.05],[2.15,.42],[1.95,-.22]]){const curve=new THREE.LineCurve3(new THREE.Vector3(side*1.1,.1,.09),new THREE.Vector3(side*x,y,.09));propMesh(head,new THREE.TubeGeometry(curve,1,.025,5,false),plastic(0x8c6657),0,0,0);}
+ }
+ const tail=new THREE.Group();g.add(tail);tail.position.set(0,.7,-1);const curve=new THREE.CatmullRomCurve3([new THREE.Vector3(0,0,0),new THREE.Vector3(.3,-.05,-1),new THREE.Vector3(.8,.3,-1.9),new THREE.Vector3(1,.8,-2.5)]);propMesh(tail,new THREE.TubeGeometry(curve,16,.22,10,false),skin,0,0,0);propMesh(tail,new THREE.SphereGeometry(.25,10,8),skin,1,.8,-2.5);
+ for(const side of [-1,1]){const brow=propMesh(head,new THREE.SphereGeometry(.5,16,10),skin,side*.9,.91,.38);brow.scale.set(1,.22,.85);brow.rotation.z=side*.19;}
+ const jaw=propMesh(head,new THREE.SphereGeometry(.7,18,12),plastic(0x28251d),0,-.18,1.1);jaw.scale.set(1,.09,.3);g.userData.jaw=jaw;
+ skin.shininess=85;g.userData.tail=tail;g.userData.feet=feet;g.userData.head=head;return g;
+}
+const СЕТКА_ЛАБОРАТОРИИ=['###.###','#.....#','#.#.#.#','#.#...#','#...#.#','###.#.#','#.....#','#.#.#.#','#.....#','###.###'];
+function клеткаЛабПятой(c,r){return {x:(c-3)*9,z:22-r*9};}
+function лабораторияКаркаса(a,lower){
+ world.add(new THREE.HemisphereLight(0x87a9ac,0x111b25,.26));
+ a.фонарь=new THREE.SpotLight(0xd0ece0,32,31,.7,.65,1.3);a.фонарь.target=new THREE.Object3D();world.add(a.фонарь,a.фонарь.target);a.жуткийЗвук=3;a.лампы=[];
+ a.лабСетка=СЕТКА_ЛАБОРАТОРИИ;a.мухи=[];a.вода=[];a.шлюзы=[];a.лабНижний=lower;a.лабГраф=[];
+ for(let r=0;r<a.лабСетка.length;r++)for(let c=0;c<7;c++){
+  const p=клеткаЛабПятой(c,r),open=a.лабСетка[r][c]==='.';
+  if(open){a.лабГраф.push({c,r,...p});a.маршрут.push({...p,w:9,d:9,y:0});брус(world,p.x,-.4,p.z,9,.8,9,0x354c4b);
+   const water=брус(world,p.x,.16,p.z,8.8,.07,8.8,0x407f85);water.material.transparent=true;water.material.opacity=.55;a.вода.push(water);
+   for(let j=0;j<2;j++){const ripple=брус(world,p.x-2+j*4,.23,p.z,2,.02,.08,0x90d6d3);ripple.userData.z=p.z;a.вода.push(ripple);}
+  }else{брус(world,p.x,2,p.z,9,4,9,0x243b3d);addSolid(p.x,p.z,4.5,4.5,4);}
+ }
+ for(const x of [-32,32]){брус(world,x,2,-18,1,4,91,0x243b3d);addSolid(x,-18,.5,45.5,4);}for(const z of [27,-64]){брус(world,0,2,z,65,4,1,0x243b3d);addSolid(0,z,32.5,.5,4);}
+ for(const [c,r]of [[1,1],[5,3],[1,6],[5,8]]){const p=клеткаЛабПятой(c,r),lamp=new THREE.PointLight(0x83a59b,8,15,2);lamp.position.set(p.x,3.5,p.z);world.add(lamp);a.лампы.push(lamp);брус(world,p.x,3.8,p.z,.8,.12,.3,0x81b3a5);}
+ for(const [c,r]of [[1,1],[5,3],[1,6],[5,8]]){const p=клеткаЛабПятой(c,r);const pipe=propMesh(world,new THREE.CylinderGeometry(.3,.3,4,12),metalM(0x789592),p.x,2.6,p.z-3);pipe.rotation.z=Math.PI/2;const stream=брус(world,p.x+2,1.4,p.z-3,.12,2.4,.15,0x8bd3d9);stream.material.transparent=true;stream.material.opacity=.55;}
+ // A timed sluice is a shortcut; the loop around it remains available.
+ const gp=клеткаЛабПятой(3,4),gate=брус(world,gp.x,2,gp.z,8.6,4,.5,0x567c78);addSolid(gp.x,gp.z,4.3,.25,4);a.шлюзы.push({g:gate,solid:solids[solids.length-1],c:3,r:4,open:false});меткаПрохода('ВРЕМЕННЫЙ ШЛЮЗ',gp.x,5,gp.z);
+ for(const [c,r]of [[1,2],[5,3],[3,6]]){const p=клеткаЛабПятой(c,r),g=брус(world,p.x,.7,p.z,1.2,1.4,1.2,0xa0bb71),swarm=new THREE.Group();world.add(swarm);swarm.position.set(p.x,1.1,p.z);swarm.visible=false;
+  for(let i=0;i<10;i++){const f=propMesh(swarm,new THREE.SphereGeometry(.07,6,6),plastic(0x151f28),Math.sin(i)*.9,Math.cos(i*2)*.4,Math.cos(i)*.9);for(const s of [-1,1])propMesh(f,new THREE.SphereGeometry(.06,6,4),plastic(0xc6e8ed),s*.09,.03,0).scale.set(1,.2,1.6);}
+  a.мухи.push({...p,g,swarm,t:0});меткаПрохода('МУХИ · УДАР',p.x,2.8,p.z);
+ }
+ a.жаб=жаблоидПятой();world.add(a.жаб);const start=клеткаЛабПятой(lower?5:1,lower?7:4);a.жаб.position.set(start.x,0,start.z);a.жабКлетка={c:lower?5:1,r:lower?7:4};a.жабКд=5;a.жабПуть=[];
+ if(lower){
+  a.семья=жаблоидПятой(0xc1aa61);world.add(a.семья);a.семья.position.set(0,0,-59);a.семья.scale.setScalar(.85);
+  for(const [i,[c,r]]of [[1,3],[5,6]].entries()){const p=клеткаЛабПятой(c,r),l=рычагПятой(p.x,p.z,!!(save.fifthLabValves&(1<<i)));точкаПятой(a,p.x,p.z+1,'⚙ Освободить питание '+(i+1)+' · H',()=>{save.fifthLabValves|=1<<i;l.rotation.x=-.8;saveNow();hint('Секция питания освобождена. В конце коридора слышен второй Жаблоид.');},()=>!(save.fifthLabValves&(1<<i)));}
+  точкаПятой(a,0,-57,'🤝 Открыть перегородку · H',()=>сценаПланетПятой('семьяЖаблоидов'),()=>save.fifthLabValves===3&&!save.fifthJabFamily);
+  точкаПятой(a,0,22,'⬆ К принтеру · H',()=>планетаПятой('lab'));
+ }else{
+  const capsule=new THREE.Group();world.add(capsule);capsule.position.set(0,0,13);propMesh(capsule,new THREE.CylinderGeometry(1.4,1.4,.4,20),metalM(0x657e71),0,.2,0);
+  const glass=propMesh(capsule,new THREE.CylinderGeometry(1.25,1.25,3,20,1,true,0,3.8),new THREE.MeshPhongMaterial({color:0x9ed89f,transparent:true,opacity:.32,side:THREE.DoubleSide}),0,1.8,0);glass.rotation.z=.12;
+  for(let i=0;i<5;i++)propMesh(capsule,new THREE.TetrahedronGeometry(.35),plastic(0x98c9ad),Math.sin(i)*2,.1,Math.cos(i)*2);
+  a.капсула=capsule;
+  const printer=принтерКаркаса();world.add(printer);printer.position.set(0,0,-59);a.принтер=printer;
+  точкаПятой(a,0,-55,'🖨 Напечатать каркас · H',()=>{if(!save.fifthJabFamily){hint('Принтер обесточен. Лестница на нижний этаж справа, в соседнем коридоре.');return;}a.печать=0.01;},()=>!save.fifthFrame&&!a.печать);
+  точкаПятой(a,18,-50,'⬇ Спуститься за питанием · H',()=>планетаПятой('power'));меткаПрохода('НИЖНИЙ ЭТАЖ',18,4,-50);
+  точкаПятой(a,0,22,'⬆ Выйти к кораблю · H',()=>планетаПятой('frame'));
+ }
+ if(save.fifthJabFamily){a.жаб.position.set(-18,0,-50);if(a.семья)a.семья.position.set(18,0,-50);}
+ hint(save.fifthJabFamily?'Семья Жаблоидов помогает нам. Питание принтера восстановлено.':'Вода течёт по коридорам. Разбивай ящики с мухами ударом: Жаблоид отвлечётся на семь секунд.');
+}
+function принтерКаркаса(){const g=new THREE.Group();брус(g,0,.4,0,6,.8,4,0x6a8a91);for(const x of [-2.7,2.7])брус(g,x,3,0,.4,6,.4,0x8eb4b9);брус(g,0,6,0,6,.4,.5,0x8eb4b9);const head=брус(g,0,5.5,0,.8,.8,.8,0x91ead2);g.userData.head=head;const frame=приборИзмерений();g.add(frame);frame.position.y=.9;frame.scale.setScalar(.8);frame.visible=save.fifthFrame;g.userData.frame=frame;return g;}
+function путьЖаблоида(a,from,to){
+ const blocked=(c,r)=>a.шлюзы.some(s=>!s.open&&s.c===c&&s.r===r),key=p=>p.c+','+p.r,q=[from],seen=new Set([key(from)]),prev=new Map();let found=false;
+ while(q.length){const p=q.shift();if(p.c===to.c&&p.r===to.r){found=true;break;}for(const [dc,dr]of [[1,0],[-1,0],[0,1],[0,-1]]){const n={c:p.c+dc,r:p.r+dr};if(a.лабСетка[n.r]?.[n.c]!=='.'||blocked(n.c,n.r)||seen.has(key(n)))continue;seen.add(key(n));prev.set(key(n),p);q.push(n);}}
+ if(!found)return [];const out=[];let p=to;while(key(p)!==key(from)){out.unshift(p);p=prev.get(key(p));if(!p)return [];}return out;
+}
+function тикКаркаса(a,dt){
+ a.фонарь.position.set(player.x,player.y+2,player.z);a.фонарь.target.position.set(player.x+Math.sin(player.heading)*11,player.y+1,player.z+Math.cos(player.heading)*11);a.фонарь.target.updateMatrixWorld();
+ a.лампы.forEach((lamp,i)=>lamp.intensity=6+Math.sin(a.время*7+i)*.7+(Math.sin(a.время*2+i)> .98?-4:0));
+ const nearJab=Math.hypot(player.x-a.жаб.position.x,player.z-a.жаб.position.z);a.жаб.userData.jaw.scale.y=save.fifthJabFamily?.07:nearJab<10?.18+Math.sin(a.время*3)*.035:.09;
+ a.жуткийЗвук-=dt;if(a.жуткийЗвук<=0&&!save.fifthJabFamily&&nearJab<19){noise(.18,.018,350);if(nearJab<10)tone(58,'triangle',.55,.028,38);a.жуткийЗвук=2.8+Math.random()*1.5;}
+ for(const w of a.вода){if(w.userData.z!==undefined)w.position.z=w.userData.z+((a.время*1.6+w.position.x)%5+5)%5-2.5;else w.position.y=.16+Math.sin(a.время*2+w.position.z)*.025;}
+ for(const s of a.шлюзы){const near=Math.hypot(player.x-s.g.position.x,player.z-s.g.position.z)<5||Math.hypot(a.жаб.position.x-s.g.position.x,a.жаб.position.z-s.g.position.z)<5;const open=a.время%18>7||near&&s.open;s.open=open;s.g.position.y=open?7:2;s.solid.top=open?-10:4;s.solid.minX=open?9999:s.g.position.x-4.3;s.solid.maxX=open?10000:s.g.position.x+4.3;}
+ for(const b of a.мухи){if(b.t>0){b.t=Math.max(0,b.t-dt);b.swarm.rotation.y+=dt*3;b.swarm.children.forEach((f,i)=>f.position.y=Math.sin(a.время*8+i)*.25);if(b.t===0){b.swarm.visible=false;b.g.visible=true;if(a.приманка===b)a.приманка=null;}}}
+ if(!save.fifthJabFamily){
+  a.жабКд=Math.max(0,a.жабКд-dt);const target=a.приманка||{x:player.x,z:player.z},near= a.лабГраф.reduce((p,n)=>Math.hypot(n.x-target.x,n.z-target.z)<Math.hypot(p.x-target.x,p.z-target.z)?n:p);
+  if(!a.жабПуть.length)a.жабПуть=путьЖаблоида(a,a.жабКлетка,near);
+  const next=a.жабПуть[0];if(next&&a.жабКд===0){const p=клеткаЛабПятой(next.c,next.r),dx=p.x-a.жаб.position.x,dz=p.z-a.жаб.position.z,d=Math.hypot(dx,dz);const closed=a.шлюзы.some(s=>!s.open&&s.c===next.c&&s.r===next.r);if(closed)a.жабПуть=[];else if(d<.1){a.жабКлетка={...next};a.жабПуть=[];}else{const step=Math.min(d,dt*(a.приманка?6:3.4));a.жаб.position.x+=dx/d*step;a.жаб.position.z+=dz/d*step;a.жаб.rotation.y=Math.atan2(dx,dz);}}
+  const swimming=a.шлюзы.some(s=>s.open&&Math.hypot(s.g.position.x-a.жаб.position.x,s.g.position.z-a.жаб.position.z)<9);a.жаб.userData.tail.rotation.y=Math.sin(a.время*4)*.3;a.жаб.position.y=swimming?-1.35:Math.abs(Math.sin(a.время*4))*.16;a.жаб.userData.feet.forEach((f,i)=>f.rotation.x=Math.sin(a.время*6+i)*.3);
+  if(!a.приманка&&a.жабКд===0&&Math.hypot(player.x-a.жаб.position.x,player.z-a.жаб.position.z)<1.9&&player.y<2){player.x=0;player.z=22;player.y=.05;player.vy=0;a.жабКд=7;a.жабПуть=[];hint('Жаблоид догнал! Попробуй отвлечь его мухами и проскользнуть через соседний проход.');}
+ }
+ if(!a.лабНижний&&!save.fifthCapsuleSeen&&player.z<17){save.fifthCapsuleSeen=true;saveNow();сценаПланетПятой('капсула');return;}
+ if(a.печать){a.печать+=dt;const t=Math.min(1,a.печать/7);a.принтер.userData.frame.visible=true;a.принтер.userData.frame.scale.set(.8,.8*t,.8);a.принтер.userData.head.position.set(Math.sin(a.время*8)*2,1+t*3,Math.cos(a.время*6));if(t===1){a.печать=0;save.fifthFrame=true;saveNow();say('Блики','Каркас готов! Возвращаемся в Вегарис: там нас ждут мятежница и Блик.',6);инфоПланетПятой();}}
+}
+function аренаМорокаПятой(a){земляПятой(a,0x4c426e,80,100);a.морок=киноМорок(0,3,-38);a.морокТ=2;startTheme('bossfight');неоноваяВывеска(world,'ВЕГАРИС',0,12,-60,'#dfa8f1');hint('Морок снова хочет забрать прибор! Подпускай заряд и отбивай его ударом. Нужно шесть попаданий.');}
+function драконПятой(){const g=new THREE.Group();propMesh(g,new THREE.SphereGeometry(1.7,20,14),plastic(0x6889aa),0,0,0).scale.set(.8,.7,1.8);propMesh(g,new THREE.SphereGeometry(.9,18,12),plastic(0x6e9fbb),0,.65,2.3);for(const x of [-.4,.4])propMesh(g,new THREE.SphereGeometry(.12,10,8),emisM(0xffe78a,.6),x,1.05,2.9);const wings=[];for(const side of [-1,1]){const w=new THREE.Group();g.add(w);w.position.x=side*.8;const shape=new THREE.Shape();shape.moveTo(0,0);shape.lineTo(side*4,1);shape.lineTo(side*2,-2.5);shape.lineTo(0,-1);const mesh=new THREE.Mesh(new THREE.ShapeGeometry(shape),new THREE.MeshPhongMaterial({color:0x91a6d4,side:THREE.DoubleSide}));mesh.rotation.x=-Math.PI/2;w.add(mesh);wings.push(w);}g.userData.wings=wings;return g;}
+function возвращениеФеррон(a){
+ a.мятежница=true;a.бликиРядом=true;a.бликРядом=true;сменитьГерояКванта(мятежницаПятой());ghost.mesh.visible=true;зарядитьСферойБлика(ghost.mesh,2);
+ a.дракон=драконПятой();world.add(a.дракон);a.дракон.position.set(13,1,-29);
+ if(!save.fifthFerronAnomaly){const bubble=propMesh(world,new THREE.SphereGeometry(4,24,16),new THREE.MeshBasicMaterial({color:0xaa88e1,wireframe:true,transparent:true,opacity:.35}),13,3,-29);a.аномалия=bubble;
+  точкаПятой(a,13,-24,'🔮 Блики: убрать аномалию · H',()=>{save.fifthPuzzleContext='ferron';save.fifthPuzzleStage=1;save.fifthOrbCarry=-1;save.fifthOrbCheckpoint=0;save.fifthOrbSlots[2]=-1;save.fifthOrbSlots[3]=-1;saveNow();залСферБлика();});
+ }else точкаПятой(a,13,-25,'🐉 Оседлать дракона · H',()=>планетаПятой('flight'),()=>!save.fifthInvasionStopped);
+ if(!save.fifthInvasionSeen){a.вступлениеНашествия=true;}
+ hint(save.fifthInvasionStopped?'Нашествие остановлено! База Пиратов открыта в навигаторе корабля.':'Флик и Флики устроили нашествие. Освободи дракона из пространственной аномалии!');
+}
+function полётФеррона(a){
+ a.мятежница=true;сменитьГерояКванта(мятежницаПятой());a.маршрут=[{x:0,z:-30,w:120,d:160,y:0}];a.верхом=драконПятой();world.add(a.верхом);a.генераторы=[];a.бликРядом=false;ghost.mesh.visible=false;
+ for(let i=0;i<22;i++)брус(world,Math.sin(i*2.3)*48,-18,30-i*6,7,10+i%6,7,0x526783);
+ for(const [i,[x,z]]of [[-26,-9],[25,-41],[-10,-77]].entries()){const g=new THREE.Group();world.add(g);g.position.set(x,1,z);propMesh(g,new THREE.TorusGeometry(3,.45,10,32),emisM(0xd38de1,.7),0,0,0);propMesh(g,new THREE.OctahedronGeometry(1.1),emisM(0xffb565,.7),0,0,0);g.visible=!(save.fifthDragonTargets&(1<<i));a.генераторы.push({g,i});меткаПрохода('ПОРТАЛ НАШЕСТВИЯ',x,5,z);}
+ hint('Лети на драконе к трём порталам. Ударом разрушай их ядра. Джойстик или стрелки — полёт, прыжок — подъём.');
+}
+function базаПиратов(a){
+ земляПятой(a,0x9b865e,110,150);a.бликРядом=true;ghost.mesh.visible=true;корабльПятой(a);
+ const sea=брус(world,0,-1,-25,220,.2,240,0x28738b);sea.material.transparent=true;sea.material.opacity=.7;
+ for(const x of [-43,43])for(const z of [-5,-45,-80])корпусЗданияПятой(x,z,14,17,8,0x6b5843);
+ for(const z of [-20,-48]){брус(world,0,.08,z,62,.16,8,0xa78458);for(const x of [-31,31])брус(world,x,2,z,1,4,1,0x6b5843);}
+ a.шпион=шпионПятой(-7,12);точкаПятой(a,-7,12,'💬 Гоша-шпион · H',()=>сценаПланетПятой('пиратПрибытие'),()=>!save.fifthPirateBriefed);
+ const captive=киноЧеловек(0xa58c65,'tshirt','cap',0,-70,0);a.пленный=captive;
+ for(const x of [-2,2])брус(world,x,2,-70,.16,4,4,0x505568);for(const z of [-72,-68])for(const x of [-1.8,-.9,0,.9,1.8])брус(world,x,2,z,.12,4,.12,0x505568);
+ a.стражиПиратов=[[-13,-28],[14,-49]].map(([x,z],i)=>{const g=киноЧеловек(0x935e55,'armor','cap',x,z,0);g.visible=!(save.fifthPirateGuards&(1<<i));return {g,i,cd:0};});
+ for(const [i,[x,z]]of [[-22,-34],[22,-59]].entries()){const lever=рычагПятой(x,z,!!(save.fifthPirateLocks&(1<<i)));точкаПятой(a,x,z+2,'🔓 Отключить замок '+(i+1)+' · H',()=>{save.fifthPirateLocks|=1<<i;lever.rotation.x=-.8;saveNow();},()=>save.fifthPirateBriefed&&!(save.fifthPirateLocks&(1<<i)));}
+ точкаПятой(a,0,-65,'🤝 Освободить пирата · H',()=>сценаПланетПятой('спасениеПирата'),()=>save.fifthPirateLocks===3&&!save.fifthPirateRescued);
+ if(save.fifthPirateRescued){captive.position.set(-3,0,25);меткаПрохода('ПИРАТ СПАСЁН · ПРОДОЛЖЕНИЕ СЛЕДУЕТ',0,5,-70);}
+ hint(save.fifthPirateRescued?'Друг спасён. Можно осмотреть базу или вернуться к кораблю. Продолжение следует!':'Поговори с Гошей-шпионом, отключи два замка и освободи пленного пирата до казни.');
+}
+
+const СЦЕНЫ_ПЛАНЕТ={
+ связьКоманды:{place:'casino',lines:[['Мятежница','Усилитель связи заработал! Человечек, ты нас слышишь?'],['Человечек','Слышу! Восстановим прибор вместе. Я найду чертежи и каркас, а вы — четыре кристалла.'],['Блик','Сначала Археон. Мы дождёмся чертежей и отправимся на Кварцон!']],done(){save.fifthTeamContact=true;планетаПятой('casino');}},
+ встречаБлики:{place:'plans',lines:[['Человечек','Блик?.. Нет, ты другой!'],['Блики','Я Блики. Ты ищешь чертежи? Три листа спрятаны в арках старого архива.'],['Человечек','Тогда пойдём вместе. Нам нужно собрать прибор и встретиться с друзьями.']],done(){save.fifthBlikiFound=true;планетаПятой('plans');}},
+ поломкаКристаллов:{place:'crystals',lines:[['Мятежница','Все четыре кристалла у нас! Теперь… ой!'],['Блик','Они треснули! Может быть, их ещё можно починить?'],['Шахтёр','На Технолисе живёт Чинильщик. Он ремонтирует даже такие кристаллы.']],done(){save.fifthBrokenCrystals=true;планетаПятой('crystals');}},
+ ремонтКристаллов:{place:'appliances',lines:[['Чинильщик','Три рычага включены. Спасибо, я снова работаю!'],['Мятежница','Помоги, пожалуйста, починить эти четыре кристалла.'],['Чинильщик','Готово! Все четыре целы. Передайте друзьям: можно печатать каркас.']],done(){save.fifthRepairedCrystals=true;планетаПятой('appliances');}},
+ капсула:{place:'lab',lines:[['Блики','Как ты думаешь, тут исследовали растения?'],['Человечек','Или в этом контейнере держали какое-то существо…'],['Блики','Слышишь воду? Кто-то движется в соседнем коридоре.']],done(){планетаПятой('lab');}},
+ семьяЖаблоидов:{place:'power',lines:[['Человечек','Их двое! Он искал свою семью за перегородкой.'],['Блики','Мы освободили питание и открыли проход. Больше не нужно убегать.'],['Человечек','Смотрите, они помогают подключить кабель! Теперь принтер заработает.']],done(){save.fifthJabFamily=true;планетаПятой('power');}},
+ сборкаПрибора:{place:'casino',lines:[['Мятежница','Четыре кристалла целы. А у вас каркас и чертежи!'],['Блик','Человечек! Наконец-то мы снова вместе. Блики, побудь с мятежницей.'],['Морок','Как удобно: вы сами собрали мой прибор. Отдайте его немедленно!']],done(){save.fifthDeviceBuilt=true;save.fifthReunited=true;планетаПятой('final');}},
+ послеМорока:{place:'final',lines:[['Человечек','Морок побеждён! Теперь можно…'],['Император Морок','Ты победил лишь моего двойника. Перед тобой настоящий император этой вселенной.'],['Блик','Нужно вернуться на Феррон. Я чувствую там новый разлом!']],done(){save.fifthEmperorSeen=true;планетаПятой('factory');}},
+ нашествие:{place:'factory',lines:[['Флик','Фабрики Феррона будут работать на нас! Начинаем нашествие!'],['Флики','А дракона мы заперли пространственной аномалией. Попробуйте его достать!'],['Мятежница','Блики, открой проход. Потом оседлаем дракона и закроем их порталы.']],done(){save.fifthInvasionSeen=true;планетаПятой('factory');}},
+ нашествиеКонец:{place:'factory',lines:[['Мятежница','Все три портала закрыты. Нашествие остановлено!'],['Блики','Гоша-шпион передал координаты Базы Пиратов. Там знают, куда отправился император.'],['Человечек','Блик, летим. Мятежница, спасибо за помощь!']],done(){save.fifthInvasionStopped=true;планетаПятой('factory');}},
+ пиратПрибытие:{place:'pirates',lines:[['Гоша-шпион','Мой знакомый пират здесь. Но на Технолисе ему пришлось потопить корабль своего капитана. Теперь его собираются казнить!'],['Человечек','Ну вот, единственного, кто нам сейчас нужен, вот-вот казнят. Нужно его спасти!'],['Блик','Отключим два замка и откроем клетку. Гоша, прикрой нас!']],done(){save.fifthPirateBriefed=true;планетаПятой('pirates');}},
+ спасениеПирата:{place:'pirates',lines:[['Пират','Вы успели! Ещё немного — и было бы поздно.'],['Гоша-шпион','Сначала уходим к кораблю. Объяснишь всё в безопасном месте.'],['Человечек','Блик, мы справились. Продолжение следует!']],done(){save.fifthPirateRescued=true;планетаПятой('pirates');}}
+};
+function сценаПланетПятой(id){if(!СЦЕНЫ_ПЛАНЕТ[id])return;save.fifthStory='планетыКино';save.fifthScene=id;saveNow();запуститьМультик('планеты_'+id,()=>{СЦЕНЫ_ПЛАНЕТ[id].done();saveNow();});}
+for(const [id,data]of Object.entries(СЦЕНЫ_ПЛАНЕТ))МУЛЬТИКИ['планеты_'+id]={музыка:['послеМорока','нашествие','капсула'].includes(id)?'lair':'space',собрать(s){
+ applyWorldLook(['lab','power','final'].includes(data.place)?'lair':'space');брус(world,0,-.5,0,50,1,50,data.place==='pirates'?0x9a805b:0x41586b);
+ s.h=киноЧеловек(COLORS[save.color].hex,save.suit,save.hat,-3,3,Math.PI*.15);s.r=мятежницаПятой();world.add(s.r);s.r.position.set(3,0,3);s.b=киноБлик(-4,2,3);s.bi=бликиПятой();world.add(s.bi);s.bi.position.set(4,2,2);
+ s.r.visible=!['капсула','встречаБлики','семьяЖаблоидов','пиратПрибытие','спасениеПирата'].includes(id);s.b.visible=!['капсула','встречаБлики','семьяЖаблоидов'].includes(id);s.bi.visible=!['поломкаКристаллов','ремонтКристаллов','пиратПрибытие','спасениеПирата'].includes(id);
+ if(data.place==='casino')неоноваяВывеска(world,'ВЕГАРИС',0,10,-10,'#edabe5');
+ if(['поломкаКристаллов','ремонтКристаллов','сборкаПрибора'].includes(id)){s.gems=[];for(let i=0;i<4;i++){const gem=propMesh(world,new THREE.OctahedronGeometry(.65),emisM([0x92d6ff,0xd3a4ff,0x85edbe,0xffd68c][i],.6),(i-1.5)*1.5,2,-1);s.gems.push(gem);}if(id==='ремонтКристаллов')s.robot=чинильщикПятой(0,-10);}
+ if(id==='сборкаПрибора'){s.device=приборИзмерений();world.add(s.device);s.device.position.set(0,1.3,-1);s.m=киноМорок(0,3,-10);s.m.visible=false;}
+ if(id==='капсула'){propMesh(world,new THREE.CylinderGeometry(2,2,4,24,1,true,0,3.8),new THREE.MeshPhongMaterial({color:0x8ddda5,transparent:true,opacity:.35,side:THREE.DoubleSide}),0,2,-3);s.j=жаблоидПятой();world.add(s.j);s.j.position.set(-15,-1,-11);}
+ if(id==='семьяЖаблоидов'){s.j=жаблоидПятой();s.j2=жаблоидПятой(0xc1aa61);world.add(s.j,s.j2);s.j.position.set(-7,0,-4);s.j2.position.set(7,0,-4);s.cable=брус(world,0,.4,-6,9,.2,.3,0x52798c);}
+ if(id==='послеМорока'){s.m=киноМорок(-7,.6,-4);s.m.rotation.z=1.2;s.emperor=киноМорок(6,4,-8);s.emperor.scale.setScalar(1.7);s.emperor.visible=false;for(const x of [-.6,0,.6])propMesh(s.emperor,new THREE.ConeGeometry(.15,.55,6),metalM(0xffcc66),x,3,0);}
+ if(id==='нашествие'){s.f=киноБлик(-5,5,-6);s.fi=киноБлик(5,5,-6);зарядитьСферойБлика(s.f,0);зарядитьСферойБлика(s.fi,3);s.f.scale.setScalar(1.7);s.fi.scale.setScalar(1.7);s.r.position.z=5;}
+ if(id==='нашествиеКонец'){s.dragon=драконПятой();world.add(s.dragon);s.dragon.position.set(0,4,-6);}
+ if(data.place==='pirates'){s.spy=шпионПятой(-6,4);s.pirate=киноЧеловек(0xa58c65,'tshirt','cap',0,-8,0);s.cage=new THREE.Group();world.add(s.cage);for(const x of [-2,-1,0,1,2])брус(s.cage,x,2,-6,.12,4,.12,0x526071);}
+ },всегда(s,dt,k){киноБликТик(s.b,dt);киноБликТик(s.bi,dt);киноШаг(s.h,dt,.4);киноШаг(s.r,dt,.4);
+ if(s.gems)s.gems.forEach((g,i)=>{g.rotation.y+=dt;g.position.y=id==='поломкаКристаллов'&&k.i>0?.25:2+Math.sin(k.всего+i)*.15;if(id==='поломкаКристаллов'&&k.i>0)g.scale.set(.6,.4,.7);});
+ if(s.device){s.device.rotation.y+=dt*.4;s.m.visible=k.i===2;}
+ if(s.emperor)s.emperor.visible=k.i>=1;
+ if(id==='капсула'&&k.i===2)s.j.position.x=-15+(k.t*7)%30;
+ if(id==='семьяЖаблоидов'){s.j.position.x=-7+Math.min(5,k.всего*.4);s.j2.position.x=7-Math.min(5,k.всего*.4);if(k.i===2)s.cable.material.color.setHex(0x9dffc8);}
+ if(s.f){киноБликТик(s.f,dt);киноБликТик(s.fi,dt);}
+ if(s.dragon)s.dragon.userData.wings.forEach((w,i)=>w.rotation.z=Math.sin(k.всего*4)*(i?-.3:.3));
+ if(s.cage&&id==='спасениеПирата'){s.cage.position.y=Math.min(6,k.всего*2);киноИдти(s.pirate,0,4,2,dt);}
+ },кадры:data.lines.map((line,i)=>({длит:5,реплика:line,кам(s,t){const x=i===1?-8:8;камера(x,5,14,0,2,-1);}}))};
+МУЛЬТИКИ.пятаяПерелётМаршрута={музыка:'space',собрать(s){applyWorldLook('space');s.ship=киноКорабль(0,3,10);const p=ПЛАНЕТЫ_ПЯТОЙ.find(p=>p.id===save.fifthPlanet);propMesh(world,new THREE.SphereGeometry(18,28,18),plastic(p?.цвет||0x92b0ce),20,14,-65);},всегда(s,dt,k){s.ship.mesh.position.z=10-k.всего*8;s.ship.rotors?.forEach(r=>r.rotation.y+=dt*20);},кадры:[{длит:3,кам(s,t){камера(12,10,24-t*5,0,5,5-t*8);}}]};
 
 МУЛЬТИКИ.предупреждение={
   музыка:'space',
