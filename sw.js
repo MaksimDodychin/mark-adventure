@@ -1,10 +1,10 @@
 // Scoped offline application updater; version changes with the payload and updater.
-const VERSION = 'dbefc8d908';
+const VERSION = 'dc278c8681';
 const PREFIX = "adventure-";
 const CACHE = PREFIX + VERSION;
 const SCOPE = new URL(self.registration.scope);
 const INDEX = new URL('index.html', SCOPE).href;
-const RELEASE = new URL('release-dbefc8d908.html', SCOPE).href;
+const RELEASE = new URL('release-dc278c8681.html', SCOPE).href;
 const ASSETS = ["./manifest.webmanifest","./icon-192.png","./icon-512.png","./icon-512-maskable.png","./apple-touch-icon.png","./favicon-64.png"];
 const belongs = url => url.origin === SCOPE.origin && url.pathname.startsWith(SCOPE.pathname);
 self.addEventListener('install', event => {
